@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>Word Scramble · The Soumik Gazette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -24,6 +24,9 @@
   .pool .lt:hover{transform:translate(-1px,-1px)}
   .pool .lt:nth-child(odd){rotate:-3deg}.pool .lt:nth-child(3n){rotate:4deg}
   .pool .lt.used{visibility:hidden}
+  .slot-wrap{position:relative;width:100%}
+  #kb{position:absolute;inset:-8px 0;width:100%;height:calc(100% + 16px);opacity:0;border:0;padding:0;margin:0;font-size:16px;background:transparent;color:transparent;caret-color:transparent;cursor:text;-webkit-tap-highlight-color:transparent}
+  .slot-wrap.typing .slots .lt:not(.on):not(.hint){border-bottom-color:var(--ink)}
   .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
   .result{text-align:center}
   .result h2{font:900 2rem var(--serif);margin:0}
@@ -43,7 +46,10 @@
   <div class="card" id="game">
     <div class="top"><span id="prog"></span><span>Score: <span id="score">0</span></span></div>
     <div class="clue"><small id="pos"></small><span id="meaning"></span></div>
-    <div class="slots" id="slots"></div>
+    <div class="slot-wrap">
+      <div class="slots" id="slots"></div>
+      <form id="kbForm" autocomplete="off"><input id="kb" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="enter" aria-label="Type the word"></form>
+    </div>
     <div class="pool" id="pool"></div>
     <div class="actions">
       <button class="btn secondary" onclick="useHint()">Hint (−5)</button>
@@ -53,7 +59,7 @@
     <div class="word-def" id="after" style="text-align:center"></div>
   </div>
   <div class="card result" id="result" style="display:none"></div>
-  <p class="hint-line">Tap letters or type them. Backspace removes, Enter goes to the next word.</p>
+  <p class="hint-line">Tap the letter tiles, or tap the blanks to type with your keyboard.</p>
 </main>
 <script src="js/common.js"></script>
 <script src="js/vocab.js"></script>
@@ -78,6 +84,7 @@ function next(){
   draw();
 }
 function draw(){
+  if(kb.value!==guessText())kb.value=guessText();
   const slots=document.getElementById('slots'),pool=document.getElementById('pool');
   slots.className='slots'+(cur.done&&cur.correct?' right':'');
   slots.innerHTML='';
@@ -100,6 +107,25 @@ function pick(i){
 }
 function removeAt(i){if(cur.done)return;cur.picked=cur.picked.slice(0,i);draw();}
 function clearAll(){if(cur.done)return;cur.picked=cur.picked.slice(0,cur.hints);draw();}
+// Phone keyboard: transparent text box over the blanks; rebuild the guess from its text.
+const kb=document.getElementById('kb');
+function guessText(){return cur.picked.map(i=>cur.letters[i]).join('');}
+kb.addEventListener('input',()=>{
+  if(cur.done){kb.value=guessText();return;}
+  const v=kb.value.toLowerCase().replace(/[^a-z]/g,'');
+  const picked=cur.picked.slice(0,cur.hints);
+  for(const ch of v.slice(cur.hints)){
+    if(picked.length>=cur.word.length)break;
+    const i=cur.letters.findIndex((c,k)=>c===ch&&!picked.includes(k));
+    if(i<0)break; // that letter isn't available
+    picked.push(i);
+  }
+  cur.picked=picked;draw();
+  if(cur.picked.length===cur.word.length)check();
+});
+document.getElementById('kbForm').addEventListener('submit',e=>{e.preventDefault();if(cur.done){idx++;next();}});
+kb.addEventListener('focus',()=>kb.parentNode.parentNode.classList.add('typing'));
+kb.addEventListener('blur',()=>kb.parentNode.parentNode.classList.remove('typing'));
 function typed(ch){
   if(cur.done)return;
   const i=cur.letters.findIndex((c,k)=>c===ch&&!cur.picked.includes(k));
@@ -148,6 +174,7 @@ function showResult(){
     `<br><button class="btn" onclick="start()">Play again</button>`;
 }
 document.addEventListener('keydown',e=>{
+  if(e.target===kb)return;
   if(e.ctrlKey||e.metaKey||e.altKey||!cur)return;
   if(e.key==='Enter'&&cur.done){e.preventDefault();idx++;next();}
   else if(e.key==='Backspace'){e.preventDefault();if(!cur.done&&cur.picked.length>cur.hints){cur.picked.pop();draw();}}

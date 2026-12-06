@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <title>Wordle · The Soumik Gazette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -12,10 +12,21 @@
   .modes{display:flex;gap:18px;margin-bottom:14px}
   .modes button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:4px 2px;cursor:pointer;font:700 .75rem var(--sans);letter-spacing:.14em;text-transform:uppercase}
   .modes button.on{color:var(--ink);border-bottom-color:var(--ink)}
-  #board{display:grid;grid-template-rows:repeat(6,1fr);gap:5px;width:min(330px,85vw);aspect-ratio:5/6}
-  .row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+  #board{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));container-type:inline-size;gap:5px;width:min(330px,85vw);width:min(330px,85vw,calc((100dvh - var(--reserve,340px))*5/6));aspect-ratio:5/6}
+  body.phone-kb{--reserve:270px}
+  .board-wrap{position:relative}
+  #kb{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:16px;background:transparent;color:transparent;caret-color:transparent;cursor:text;-webkit-tap-highlight-color:transparent}
+  body:not(.phone-kb) #kbForm{display:none}
+  .tap-hint{display:none;text-align:center;font:italic .9rem var(--serif);color:var(--muted);margin-top:10px}
+  body.phone-kb .tap-hint.show{display:block}
+  body.phone-kb #keyboard{max-width:340px;margin-top:10px}
+  body.phone-kb .krow{gap:3px;margin-bottom:3px}
+  body.phone-kb .key{height:26px;font-size:.72rem;pointer-events:none}
+  body.phone-kb .key.wide{display:none}
+  .kb-switch{margin-top:6px;opacity:.7}
+  .row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;min-height:0}
   .row.shake{animation:shake .4s}
-  .tile{border:2px solid var(--tile);color:var(--ink);font-family:var(--sans);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;text-transform:uppercase;user-select:none}
+  .tile{border:2px solid var(--tile);color:var(--ink);font-family:var(--sans);min-height:0;display:flex;align-items:center;justify-content:center;font-size:2rem;font-size:min(2rem,10cqw);font-weight:700;text-transform:uppercase;user-select:none}
   .tile.filled{border-color:var(--ink);animation:pop .1s}
   .tile.flip{animation:flip .5s ease forwards}
   .tile.correct,.tile.present,.tile.absent{color:#fff;border-color:transparent}
@@ -49,8 +60,15 @@
 </header>
 <main>
   <div class="modes"><button id="mDaily" onclick="setMode('daily')">Daily</button><button id="mPractice" onclick="setMode('practice')">Practice</button></div>
-  <div id="board"></div>
-  <div id="keyboard"></div>
+  <div class="board-wrap">
+    <div id="board"></div>
+    <form id="kbForm" autocomplete="off"><input id="kb" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="enter" aria-label="Type your guess"></form>
+  </div>
+  <div class="tap-hint" id="tapHint">Tap the grid to type with your keyboard</div>
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <div id="keyboard"></div>
+    <button class="tbtn kb-switch" id="kbSwitch" onclick="toggleKbMode()"></button>
+  </div>
 </main>
 
 <div class="modal-bg" id="help"><div class="modal">
@@ -137,6 +155,7 @@ function renderBoard(){
       else t.textContent='';
     }
   }
+  if(kb.value!==current)kb.value=current;
 }
 const KEYS=['qwertyuiop','asdfghjkl','+zxcvbnm-'];
 function buildKeyboard(){
@@ -164,7 +183,7 @@ function renderKeyboard(){
     if(best[k.dataset.k])k.classList.add(best[k.dataset.k]);
   });
 }
-function render(){renderBoard();renderKeyboard();}
+function render(){renderBoard();renderKeyboard();updateHint();}
 
 // ----- input -----
 function handleKey(k){
@@ -173,7 +192,28 @@ function handleKey(k){
   if(k==='Backspace'){current=current.slice(0,-1);return renderBoard();}
   if(/^[a-z]$/.test(k)&&current.length<5){current+=k;renderBoard();}
 }
+// Phone keyboard: a transparent text box over the grid. Android keyboards (Samsung, Gboard)
+// don't send usable key events, so we read the box's text on every change instead.
+const kb=document.getElementById('kb');
+let kbMode=load('wordle-kb',matchMedia('(pointer:coarse)').matches?'phone':'builtin');
+function applyKbMode(){
+  document.body.classList.toggle('phone-kb',kbMode==='phone');
+  document.getElementById('kbSwitch').textContent=kbMode==='phone'?'Use on-screen keyboard instead':'Use my phone keyboard instead';
+  updateHint();
+}
+function toggleKbMode(){kbMode=kbMode==='phone'?'builtin':'phone';save('wordle-kb',kbMode);applyKbMode();if(kbMode==='phone')kb.focus();}
+function updateHint(){
+  document.getElementById('tapHint').classList.toggle('show',document.activeElement!==kb&&state&&state.status==='playing');
+}
+kb.addEventListener('input',()=>{
+  if(busy||state.status!=='playing'){kb.value=current;return;}
+  current=kb.value.toLowerCase().replace(/[^a-z]/g,'').slice(0,5);
+  renderBoard();
+});
+document.getElementById('kbForm').addEventListener('submit',e=>{e.preventDefault();handleKey('Enter');});
+kb.addEventListener('focus',updateHint);kb.addEventListener('blur',updateHint);
 document.addEventListener('keydown',e=>{
+  if(e.target===kb)return; // the text box handles its own typing
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(document.querySelector('.modal-bg.open'))return;
   if(e.key==='Enter'||e.key==='Backspace')e.preventDefault();
@@ -188,7 +228,7 @@ function submit(){
   if(current.length<5){shakeRow();return toast('Not enough letters');}
   if(!ALLOWED.has(current)){shakeRow();return toast('Not in word list');}
   const r=state.guesses.length;
-  state.guesses.push(current);current='';
+  state.guesses.push(current);current='';kb.value='';
   const won=state.guesses[r]===state.answer;
   if(won)state.status='won';else if(state.guesses.length===6)state.status='lost';
   saveState();
@@ -204,6 +244,7 @@ function submit(){
   },5*250+300);
 }
 function finish(r){
+  kb.blur();updateHint();
   recordStats();
   if(state.status==='won'){
     board.children[r].classList.add('win');
@@ -262,6 +303,7 @@ function setMode(m){
 
 buildKeyboard();
 setMode(mode);
+applyKbMode();
 if(!load('wordle-seen-help',false)){openModal('help');save('wordle-seen-help',true);}
 </script>
 </body>
