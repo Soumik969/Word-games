@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vocab Quiz · The Soumik Gazette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
   .top{display:flex;justify-content:space-between;width:100%;margin-bottom:8px;font:700 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase}
@@ -46,14 +46,13 @@
     <div class="word-def" id="after"></div>
   </div>
   <div class="card result" id="result" style="display:none"></div>
-  <p class="hint-line">Keys 1–4 to answer, Enter for the next question.</p>
+  <p class="hint-line">Keys 1 to 4 to answer, Enter for the next question.</p>
 </main>
 <script src="js/common.js"></script>
 <script src="js/vocab.js"></script>
 <script>
 const ROUND=10;
 let qs,idx,score,missed,answered;
-// Each round: up to 4 words you got wrong before, then words you haven't seen yet.
 function chooseWords(){
   const review=load('vocab-review',[]),seen=load('vocab-seen',[]);
   const byName=Object.fromEntries(VOCAB.map(v=>[v[0],v]));
@@ -77,7 +76,6 @@ function show(){
   document.getElementById('score').textContent=score;
   document.getElementById('barFill').style.width=(100*idx/ROUND)+'%';
   document.getElementById('after').innerHTML='';
-  // pick 3 distractors, preferring the same part of speech
   const same=shuffle(VOCAB.filter(x=>x!==v&&x[1]===v[1])),other=shuffle(VOCAB.filter(x=>x!==v&&x[1]!==v[1]));
   const opts=shuffle([v,...same.concat(other).slice(0,3)]);
   const q=document.getElementById('q');
@@ -97,13 +95,12 @@ function choose(btn,ok){
   const v=qs[idx].v;
   document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.ok)b.classList.add('right');});
   if(ok){score++;toast('Correct!');}else{btn.classList.add('wrong');missed.push(v);}
-  // remember: missed words come back in later rounds until you get them right
   let review=load('vocab-review',[]);
   if(ok)review=review.filter(w=>w!==v[0]);else if(!review.includes(v[0]))review.push(v[0]);
   save('vocab-review',review);
   const seen=load('vocab-seen',[]);if(!seen.includes(v[0])){seen.push(v[0]);save('vocab-seen',seen);}
   document.getElementById('score').textContent=score;
-  document.getElementById('after').innerHTML=`<b>${v[0]}</b> <span class="muted">(${v[1]})</span> — ${v[2]}<br><i>“${v[3]}”</i><br><br><button class="btn" onclick="idx++;show()">${idx+1<ROUND?'Next →':'See results'}</button>`;
+  document.getElementById('after').innerHTML=`<b>${v[0]}</b> <span class="muted">(${v[1]})</span>: ${v[2]}<br><i>“${v[3]}”</i><br><br><button class="btn" onclick="idx++;show()">${idx+1<ROUND?'Next →':'See results'}</button>`;
 }
 function showResult(){
   document.getElementById('game').style.display='none';
@@ -114,7 +111,7 @@ function showResult(){
   qs.forEach(q=>{if(!missed.includes(q.v)&&!learned.includes(q.v[0]))learned.push(q.v[0]);});
   save('vocab-learned',learned);
   r.innerHTML=`<h2>Quiz complete</h2><div class="big">${score}/${ROUND}</div><div class="earned" style="border:1.5px dashed var(--ink);padding:8px;font:700 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase">+${score*6} points earned</div><p class="muted">best ${best}/${ROUND} · ${learned.length} of ${VOCAB.length} words answered correctly so far</p>`+
-    (missed.length?`<div class="missed"><h3>Words to review</h3>${missed.map(w=>`<div><b>${w[0]}</b> <span class="muted">(${w[1]})</span> — ${w[2]}<br><i class="muted">${w[3]}</i></div>`).join('')}</div>`:'<p>Perfect score! 🎉</p>')+
+    (missed.length?`<div class="missed"><h3>Words to review</h3>${missed.map(w=>`<div><b>${w[0]}</b> <span class="muted">(${w[1]})</span>: ${w[2]}<br><i class="muted">${w[3]}</i></div>`).join('')}</div>`:'<p>Perfect score!</p>')+
     `<br><button class="btn" onclick="start()">Play again</button>`;
 }
 document.addEventListener('keydown',e=>{

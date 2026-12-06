@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Soumik Gazette · Word Games</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
   .paper{max-width:980px;width:100%;margin:0 auto;padding:14px 22px 30px}
@@ -217,7 +217,6 @@ document.getElementById('wotdP').textContent=w[1]==='adj'?'adjective':w[1];
 document.getElementById('wotdM').textContent=w[2].charAt(0).toUpperCase()+w[2].slice(1)+'.';
 document.getElementById('wotdE').textContent=`“${w[3]}”`;
 
-// little status lines from saved progress
 const wl5=load('wordle-len',5),wsx=wl5===5?'':'-'+wl5;
 const ws=load('wordle-stats-daily'+wsx,null),wst=load('wordle-state-daily'+wsx,null);
 let wl;

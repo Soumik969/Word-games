@@ -1,16 +1,14 @@
-/* The Soumik Gazette: a newsprint theme */
 :root{
   --paper:#f3eee2;--paper2:#e9e2d1;--ink:#1c1a16;--muted:#6b6457;--line:#cbc2ae;
   --green:#4e7b47;--yellow:#c49a22;--gray:#878173;--red:#b0402c;--accent:#b0402c;
   --key:#e2dac6;--tile:#bcb29d;
   --serif:"Fraunces",Georgia,"Times New Roman",serif;
-  --sans:"Libre Franklin","Helvetica Neue",Arial,sans-serif;
+  --sans:"Oswald","Arial Narrow",Arial,sans-serif;
 }
 body.night{
   --paper:#1b1a17;--paper2:#25231f;--ink:#ece6d8;--muted:#9c9485;--line:#3b3830;
   --key:#36332c;--tile:#4b473d;--gray:#4b473d;--accent:#e0694f;--red:#e0694f;
 }
-/* follow the phone/computer dark mode unless the reader picked Day or Night */
 @media (prefers-color-scheme:dark){
   body:not(.day){
   --paper:#1b1a17;--paper2:#25231f;--ink:#ece6d8;--muted:#9c9485;--line:#3b3830;
@@ -19,13 +17,12 @@ body.night{
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
-body{background:var(--paper);color:var(--ink);font-family:var(--sans);display:flex;flex-direction:column;min-height:100vh;
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);display:flex;flex-direction:column;min-height:100vh;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   transition:background-color .2s,color .2s}
 a{color:inherit}
 ::selection{background:var(--yellow);color:#000}
 
-/* masthead for game pages */
 .mast{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 18px 10px;border-bottom:3px double var(--ink);max-width:760px;width:100%;margin:0 auto}
 .mast h1{margin:0;font-family:var(--serif);font-weight:900;font-size:1.9rem;letter-spacing:-.01em;text-align:center;line-height:1}
 .mast h1 small{display:block;font-family:var(--sans);font-size:.62rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:4px}
@@ -62,7 +59,6 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 .kicker{font:700 .68rem var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
 .hint-line{color:var(--muted);font-size:.8rem;text-align:center;margin-top:16px;font-style:italic;font-family:var(--serif)}
 
-/* rank + points ticker under the masthead */
 .ticker{display:flex;align-items:center;justify-content:center;gap:12px;max-width:760px;width:100%;margin:0 auto;padding:7px 16px;border-bottom:1px solid var(--ink);font:600 .68rem var(--sans);letter-spacing:.1em;text-transform:uppercase}
 .ticker b{font-weight:800}
 .tk-bar{flex:0 1 120px;height:5px;background:var(--line);position:relative}
@@ -84,7 +80,6 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
   .mast .l{font-size:1rem}
 }
 
-/* small segmented picker (word length, difficulty) */
 .lens{display:flex;align-items:center;justify-content:center;gap:4px;margin:-4px 0 12px;font:700 .62rem var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);flex-wrap:wrap}
 .lens span{margin-right:6px}
 .lens button{min-width:28px;height:26px;border:1.5px solid var(--line);background:none;color:var(--ink);font:800 .74rem var(--sans);cursor:pointer;border-radius:2px;padding:0 7px;letter-spacing:.06em;text-transform:uppercase}

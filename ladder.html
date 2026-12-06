@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>Word Ladder · The Soumik Gazette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
   .top{display:flex;justify-content:space-between;width:100%;font:700 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
@@ -79,7 +79,7 @@
 <script>
 let LEN=load('ladder-len',4);if(![3,4,5].includes(LEN))LEN=4;
 let D,NL;
-const sfx=()=>LEN===4?'':'-'+LEN; // 4 letters keeps the original save keys
+const sfx=()=>LEN===4?'':'-'+LEN;
 function useLength(n){
   LEN=n;D=LADDER_DATA[n];NL=D.puzzles.length;
   document.querySelectorAll('#lens button').forEach(b=>b.classList.toggle('on',+b.dataset.l===n));
@@ -143,7 +143,6 @@ function undo(){
   if(steps.length<=1)return;
   steps.pop();hinted=hinted.filter(i=>i<steps.length);persist();draw();
 }
-// Shortest path from the current word, through common words first
 function nextOnPath(from){
   for(const S of [D.common,D.allowed]){
     const prev=new Map([[from,null]]),q=[from];
@@ -182,7 +181,7 @@ function win(){
     <p class="muted">${n} steps · par ${par()}${hinted.length?` · ${hinted.length} hint${hinted.length>1?'s':''}`:''}</p>
     <div class="earned">+${pts} points earned</div>
     ${n>par()?`<p class="sol">Shortest: ${puzzle.join(' → ')}</p>`:''}
-    ${L<NL?`<button class="btn" onclick="next()">Next level →</button>`:'<p>You finished every level! 🏆</p>'}`;
+    ${L<NL?`<button class="btn" onclick="next()">Next level →</button>`:'<p>You finished every level!</p>'}`;
 }
 function giveUp(){
   if(status!=='playing')return;

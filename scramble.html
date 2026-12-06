@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>Word Scramble · The Soumik Gazette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
   .top{display:flex;justify-content:space-between;width:100%;margin-bottom:14px;font:700 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase}
@@ -72,11 +72,9 @@
 <script>
 const ROUND=10;
 let words,idx,score,missed,cur;
-// Easy: up to 6 letters · Medium: 7–8 · Hard: 9 or more
 const BANDS={easy:n=>n<=6,medium:n=>n>=7&&n<=8,hard:n=>n>=9};
 let band=load('scramble-band','easy');if(!BANDS[band])band='easy';
 function pickBand(b){band=b;save('scramble-band',b);start();}
-// Words you haven't seen come first; the list only starts over once you've seen them all.
 function chooseWords(){
   const pool=VOCAB.filter(v=>BANDS[band](v[0].length));
   let seen=load('scramble-seen-'+band,[]);
@@ -128,7 +126,6 @@ function pick(i){
 }
 function removeAt(i){if(cur.done)return;cur.picked=cur.picked.slice(0,i);draw();}
 function clearAll(){if(cur.done)return;cur.picked=cur.picked.slice(0,cur.hints);draw();}
-// Phone keyboard: transparent text box over the blanks; rebuild the guess from its text.
 const kb=document.getElementById('kb');
 function guessText(){return cur.picked.map(i=>cur.letters[i]).join('');}
 kb.addEventListener('input',()=>{
@@ -154,7 +151,6 @@ function typed(ch){
 }
 function useHint(){
   if(cur.done)return;
-  // reset to hinted prefix, then add the next correct letter
   cur.picked=cur.picked.slice(0,cur.hints);
   const need=cur.word[cur.hints];
   const i=cur.letters.findIndex((c,k)=>c===need&&!cur.picked.includes(k));
@@ -176,7 +172,6 @@ function check(){
 function skip(){
   if(cur.done)return next();
   cur.done=true;cur.correct=false;missed.push(words[idx]);
-  // fill in the answer
   cur.picked=[];const used=new Set();
   for(const ch of cur.word){const i=cur.letters.findIndex((c,k)=>c===ch&&!used.has(k));used.add(i);cur.picked.push(i);}
   draw();reveal();
@@ -192,7 +187,7 @@ function showResult(){
   const best=Math.max(load('scramble-best',0),score);save('scramble-best',best);
   addPoints(score,'round complete');
   r.innerHTML=`<h2>Round complete</h2><div class="big">${score}</div><p class="muted">out of ${ROUND*10} · best ${best}</p><div style="border:1.5px dashed var(--ink);padding:8px;font:700 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase">+${score} points earned</div>`+
-    (missed.length?`<div class="missed"><h3>Words to review</h3>${missed.map(w=>`<div><b>${w[0]}</b> <span class="muted">(${w[1]})</span> — ${w[2]}<br><i class="muted">${w[3]}</i></div>`).join('')}</div>`:'<p>Perfect, no misses! 🎉</p>')+
+    (missed.length?`<div class="missed"><h3>Words to review</h3>${missed.map(w=>`<div><b>${w[0]}</b> <span class="muted">(${w[1]})</span>: ${w[2]}<br><i class="muted">${w[3]}</i></div>`).join('')}</div>`:'<p>Perfect, no misses!</p>')+
     `<br><button class="btn" onclick="start()">Play again</button>`;
 }
 document.addEventListener('keydown',e=>{

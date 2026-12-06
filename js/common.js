@@ -1,7 +1,5 @@
-// Shared helpers: theme, toast, modals, storage
-const PLAYER_NAME='Soumik'; // change this to change the name shown on the site
+const PLAYER_NAME='Soumik';
 
-// Theme: follows the device's light/dark setting until the reader taps Night/Day.
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 function isNight(){return document.body.classList.contains('night')||(!document.body.classList.contains('day')&&darkMQ.matches);}
 function applyTheme(){
@@ -14,7 +12,6 @@ function syncThemeLabel(){
   document.querySelectorAll('[data-theme-btn]').forEach(b=>b.textContent=isNight()?'Day':'Night');
 }
 function toggleTheme(){localStorage.setItem('wg-night',isNight()?'0':'1');applyTheme();}
-// when the phone switches between light and dark, follow it again
 darkMQ.addEventListener('change',()=>{localStorage.removeItem('wg-night');applyTheme();});
 applyTheme();
 document.addEventListener('DOMContentLoaded',syncThemeLabel);
@@ -35,8 +32,6 @@ function save(key,v){localStorage.setItem(key,JSON.stringify(v));}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function todayIndex(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/864e5);}
 
-// ----- Points & ranks (shared by every game) -----
-// "points" can be spent on hints; "xp" is everything ever earned and decides your rank.
 const RANKS=[
   [0,'Paperboy'],[150,'Copy Runner'],[400,'Proofreader'],[750,'Cub Reporter'],[1200,'Columnist'],
   [1800,'Sub-Editor'],[2600,'Puzzle Setter'],[3600,'Senior Editor'],[5000,'Editor-in-Chief'],[7000,'Lexicon Legend']
@@ -53,7 +48,7 @@ function addPoints(n,why){
   const w=getWallet(),before=rankInfo(w.xp).n;
   w.points+=n;w.xp+=n;save('wg-wallet',w);renderTicker();
   const r=rankInfo(w.xp);
-  if(r.n>before)setTimeout(()=>toast(`Promoted! You are now ${r.title} 🗞️`,3000),1600);
+  if(r.n>before)setTimeout(()=>toast(`Promoted! You are now ${r.title}`,3000),1600);
   else if(why)toast(`+${n} points · ${why}`,1800);
 }
 function spendPoints(n){

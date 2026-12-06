@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
 <title>Wordle · The Soumik Gazette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
   main{padding-top:10px}
@@ -17,9 +17,7 @@
   body.desk{--reserve:290px}
   body.phone-kb{--reserve:340px}
 
-  /* board size adapts to the free height (phone keyboard open, laptop screens) */
   #board{--cols:5;--rows:6;display:grid;grid-template-rows:repeat(var(--rows),minmax(0,1fr));container-type:inline-size;gap:5px;width:min(calc(var(--cols)*66px),92vw);width:min(calc(var(--cols)*66px),92vw,calc((100dvh - var(--reserve,440px))*var(--cols)/var(--rows)));aspect-ratio:var(--cols)/var(--rows)}
-  /* while the phone keyboard is open, keep only the grid and the letter guide */
   body.phone-kb.typing{--reserve:140px}
   body.phone-kb.typing :is(.mast,.ticker,.modes,.lens,.kb-switch,.tap-hint){display:none}
   body.phone-kb.typing main{padding-top:8px;padding-bottom:6px}
@@ -60,7 +58,6 @@
   body.phone-kb .key.wide{display:none}
   body.phone-kb.typing .key{height:22px}
   .kb-switch{margin-top:6px;opacity:.7}
-  /* laptop: no on-screen keyboard, just an A–Z letter tracker */
   #alpha{display:none;flex-wrap:nowrap;justify-content:center;gap:3px;margin-top:14px}
   body.desk .lower{margin-top:18px}
   #alpha .key{flex:0 0 auto;width:20px;height:24px;font-size:.7rem;pointer-events:none;border-radius:2px}
@@ -132,7 +129,7 @@
   <div class="ex"><div class="tile">V</div><div class="tile">A</div><div class="tile">G</div><div class="tile absent">U</div><div class="tile">E</div></div>
   <p class="muted"><b>U</b> is not in the word.</p>
   <h3>Modes</h3>
-  <p><b>Daily</b>: one word a day, the same for everyone. <b>Levels</b>: 100 levels from easy to hard, with 1–3 stars each. Lose a level and you retry with a new word. <b>Practice</b>: endless random words.</p>
+  <p><b>Daily</b>: one word a day, the same for everyone. <b>Levels</b>: 100 levels from easy to hard, with 1 to 3 stars each. Lose a level and you retry with a new word. <b>Practice</b>: endless random words.</p>
   <h3>Points</h3>
   <p>Win to earn points. Fewer guesses means more points. Stuck? Spend points on <b>Reveal a letter</b> or <b>Remove 3 letters</b>. Points from every game add up to your newspaper rank.</p>
 </div></div>
@@ -172,12 +169,11 @@ function seededOrder(arr,seed){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return a;
 }
-// Daily: a fixed shuffled order, so everyone gets the same word on the same day
 const LENGTHS=[3,4,5,6,7];
 let LEN=load('wordle-len',5);if(!LENGTHS.includes(LEN))LEN=5;
 const ROWS_FOR={3:6,4:6,5:6,6:7,7:8},MULT={3:.6,4:.8,5:1,6:1.25,7:1.5};
 let ROWS=ROWS_FOR[LEN],ANSWERS=[],ALLOWED=new Set(),SORTED=[];
-const sfx=()=>LEN===5?'':'-'+LEN;  // 5 letters keeps the original save keys
+const sfx=()=>LEN===5?'':'-'+LEN;
 function loadWords(L,cb){
   if(WORDS[L])return cb();
   const sc=document.createElement('script');sc.src=`js/words/w${L}.js`;
@@ -201,7 +197,6 @@ function dailyWord(){
   return order[((dayNum%order.length)+order.length)%order.length];
 }
 
-// Levels: words sorted from easy (common letters, no repeats) to hard (rare or repeated letters)
 const FREQ='etaoinsrhldcumfpgwybvkxjqz';
 function difficulty(w){const u=new Set(w);let s=0;for(const c of u)s+=FREQ.indexOf(c);return s/u.size*5+(w.length-u.size)*14;}
 const NLEVELS=100;
@@ -215,7 +210,7 @@ function getLv(){return load('wordle-levels'+sfx(),{level:1,attempt:0,stars:{}})
 
 let mode=load('wordle-mode','daily');
 if(!['daily','levels','practice'].includes(mode))mode='daily';
-let state; // {answer, guesses, status, day?, level?, revealed:[], removed:[]}
+let state;
 let current='';
 let busy=false;
 
@@ -244,7 +239,6 @@ function score(guess,answer){
   return res;
 }
 
-// ----- rendering -----
 const board=document.getElementById('board');
 function buildBoard(){
   board.innerHTML='';
@@ -265,7 +259,7 @@ function renderBoard(){
       if(g){t.textContent=g[c];t.classList.add(res[c]);}
       else if(r===state.guesses.length&&state.status==='playing'){
         if(current[c]){t.textContent=current[c];t.classList.add('filled');}
-        else if(state.revealed.includes(c))t.innerHTML=`<span class="ghost">${state.answer[c]}</span>`; // revealed hint
+        else if(state.revealed.includes(c))t.innerHTML=`<span class="ghost">${state.answer[c]}</span>`;
         else t.textContent='';
       }
       else t.textContent='';
@@ -326,16 +320,12 @@ function renderSub(){
 }
 function render(){renderBoard();renderKeyboard();renderHints();renderSub();updateHint();}
 
-// ----- input -----
 function handleKey(k){
   if(!state||busy||state.status!=='playing')return;
   if(k==='Enter')return submit();
   if(k==='Backspace'){current=current.slice(0,-1);return renderBoard();}
   if(/^[a-z]$/.test(k)&&current.length<LEN){current+=k;renderBoard();}
 }
-// Phones: a transparent text box over the grid opens the phone's own keyboard.
-// Android keyboards (Samsung, Gboard) don't send usable key events, so we read the box's text instead.
-// Laptops: no on-screen keyboard; the physical keyboard is used and an A–Z strip shows used letters.
 const kb=document.getElementById('kb');
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 let kbMode=TOUCH?load('wordle-kb','phone'):'desk';
@@ -359,8 +349,6 @@ kb.addEventListener('input',()=>{
 });
 document.getElementById('kbForm').addEventListener('submit',e=>{e.preventDefault();handleKey('Enter');});
 kb.addEventListener('focus',updateHint);kb.addEventListener('blur',updateHint);
-// Android's back gesture hides the keyboard without leaving the text box;
-// spot the screen growing back and stop "typing" mode.
 const VV=window.visualViewport||window;
 let lastH=VV.height||innerHeight;
 VV.addEventListener('resize',()=>{
@@ -369,14 +357,13 @@ VV.addEventListener('resize',()=>{
   lastH=h;
 });
 document.addEventListener('keydown',e=>{
-  if(e.target===kb)return; // the text box handles its own typing
+  if(e.target===kb)return;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(document.querySelector('.modal-bg.open'))return;
   if(e.key==='Enter'||e.key==='Backspace')e.preventDefault();
   handleKey(e.key.length===1?e.key.toLowerCase():e.key);
 });
 
-// ----- hints (cost points) -----
 function hintReveal(){
   if(busy||state.status!=='playing')return;
   const known=new Set(state.revealed);
@@ -424,7 +411,6 @@ function submit(){
   },LEN*250+300);
 }
 
-// ----- results, points & levels -----
 const BASE=[100,80,60,45,30,20,12,8];
 function starsFor(n){return n<=3?3:n<=ROWS-1?2:1;}
 function finish(r){
@@ -479,7 +465,7 @@ function showStats(){
   end.innerHTML='';acts.innerHTML='';
   if(state.status!=='playing'){
     const won=state.status==='won';
-    let head=won?'You got it! 🎉':'The word was';
+    let head=won?'You got it!':'The word was';
     if(mode==='levels')head=won?`Level ${state.level} cleared!`:`Level ${state.level} failed. The word was`;
     let html=`<h2>${head} <span>${state.answer.toUpperCase()}</span></h2>`;
     if(mode==='levels'&&won){const st=state.stars||1;html+=`<div class="stars">${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span></div>`;}
@@ -518,7 +504,6 @@ function showMap(){
   openModal('mapModal');
 }
 
-// ----- modes -----
 function newGame(){state=freshState();current='';saveState();buildBoard();render();}
 function setMode(m){
   mode=m;save('wordle-mode',m);

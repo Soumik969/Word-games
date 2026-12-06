@@ -1,4 +1,3 @@
-// [word, part of speech, meaning, example sentence]
 const VOCAB = [
 ["abundant","adj","existing in large quantities; plentiful","Fresh fruit is abundant in summer."],
 ["accurate","adj","correct in all details; exact","Her answer was completely accurate."],
