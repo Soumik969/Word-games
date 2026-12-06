@@ -27,6 +27,12 @@
 
   .wotd{border:2px solid var(--ink);padding:14px 16px;align-self:start;position:relative;background:var(--paper)}
   .wotd::after{content:"";position:absolute;inset:5px;border:1px solid var(--ink);pointer-events:none}
+  .side-col{display:flex;flex-direction:column;gap:18px;align-self:start}
+  .rk-name{font:900 1.5rem/1.1 var(--serif);margin-top:8px}
+  .rk-title{font:italic 1rem var(--serif);color:var(--muted);margin-bottom:10px}
+  .rk-bar{height:6px;background:var(--line);position:relative}
+  .rk-bar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+  .rk-meta{display:flex;flex-direction:column;gap:2px;font:600 .66rem var(--sans);letter-spacing:.1em;text-transform:uppercase;margin-top:6px;color:var(--muted)}
   .wotd .w{font:900 2.2rem/1 var(--serif);margin:10px 0 2px;word-break:break-word}
   .wotd .pos{font:italic 400 .95rem var(--serif);color:var(--muted)}
   .wotd .m{font:400 1.02rem/1.45 var(--serif);margin:10px 0}
@@ -35,11 +41,12 @@
   .section{display:flex;align-items:center;gap:14px;margin:34px 0 16px;font:800 .78rem var(--sans);letter-spacing:.22em;text-transform:uppercase}
   .section::before,.section::after{content:"";flex:1;border-top:1px solid var(--ink)}
 
-  .games{display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--ink)}
+  .games{display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid var(--ink)}
+  @media (max-width:1000px) and (min-width:761px){.games{grid-template-columns:repeat(2,1fr)}.game:nth-child(2){border-right:0}.game:nth-child(-n+2){border-bottom:1px solid var(--line)}}
   .game{padding:16px 18px 18px;text-decoration:none;display:flex;flex-direction:column;border-right:1px solid var(--line)}
   .game:last-child{border-right:0}
   .game .art{height:92px;display:flex;align-items:center;justify-content:center;margin:12px 0 6px}
-  .game h3{font:900 1.75rem/1.05 var(--serif);margin:4px 0 6px}
+  .game h3{font:900 1.6rem/1.05 var(--serif);margin:4px 0 6px}
   .game p{font:400 .98rem/1.45 var(--serif);margin:0 0 12px;flex:1}
   .game .st{font:600 .7rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-bottom:12px}
   .game .go{font:800 .76rem var(--sans);letter-spacing:.14em;text-transform:uppercase}
@@ -94,6 +101,7 @@
       <div class="body-cols" id="story"></div>
     </article>
 
+    <div class="side-col">
     <aside class="wotd">
       <div class="kicker">Word of the Day</div>
       <div class="w" id="wotdW"></div>
@@ -101,6 +109,14 @@
       <div class="m" id="wotdM"></div>
       <div class="ex" id="wotdE"></div>
     </aside>
+    <aside class="wotd rankcard">
+      <div class="kicker">Press Card</div>
+      <div class="rk-name" id="rkName"></div>
+      <div class="rk-title" id="rkTitle"></div>
+      <div class="rk-bar"><i id="rkBar"></i></div>
+      <div class="rk-meta" id="rkMeta"></div>
+    </aside>
+    </div>
   </div>
 
   <div class="section">Today's Puzzles</div>
@@ -132,11 +148,23 @@
       <div class="st" id="stVocab"></div>
       <span class="go">Take the quiz</span>
     </a>
+    <a class="game" href="ladder.html">
+      <span class="kicker">Puzzle No. 4 · Logic</span>
+      <div class="art"><div class="mini" style="flex-direction:column;align-items:center;gap:3px">
+        <div class="mini"><b class="x" style="background:var(--ink);color:var(--paper)">C</b><b class="x" style="background:var(--ink);color:var(--paper)">O</b><b class="x" style="background:var(--ink);color:var(--paper)">L</b><b class="x" style="background:var(--ink);color:var(--paper)">D</b></div>
+        <div style="height:10px;border-left:2px dotted var(--muted)"></div>
+        <div class="mini"><b class="g">W</b><b class="g">A</b><b class="g">R</b><b class="g">M</b></div>
+      </div></div>
+      <h3>Word Ladder</h3>
+      <p>Change one letter at a time to climb from one word to another. 100 levels, three stars each.</p>
+      <div class="st" id="stLadder"></div>
+      <span class="go">Climb</span>
+    </a>
   </div>
 
   <div class="classifieds">
     <div><b>Lost</b>One (1) vowel, last seen in a Wordle guess. Answers to “E”. Reward: bragging rights.</div>
-    <div><b>Wanted</b>Synonym for “thesaurus”. Serious enquiries only. No ads, please.</div>
+    <div><b>Promotions</b>Earn points in any puzzle to rise from Paperboy to Lexicon Legend. Spend them on hints when stuck. No refunds.</div>
     <div><b>Notice</b>All progress is stored in this browser. Clearing your history will erase your streak, and your dignity.</div>
   </div>
 </div>
@@ -169,7 +197,7 @@ const STORIES=[
    `“We had a 30-second video ready and everything,” said one tearful marketing executive.`],
 ];
 const BODY=[
-  `Welcome back to the arena, ${N}. Today's edition carries three puzzles, a word worth stealing and, as always, zero advertisements. The editors checked twice.`,
+  `Welcome back to the arena, ${N}. Today's edition carries four puzzles, a word worth stealing and, as always, zero advertisements. The editors checked twice.`,
   `Readers are reminded that a Wordle streak is a fragile thing, like a soufflé or a good mood on Monday. Protect it daily. Guess wisely. Do not start with “XYLYL”.`,
   `Should the daily puzzle prove too easy, practice mode offers an endless supply of words, and the Vocab Quiz awaits anyone who thinks “pragmatic” is a type of cheese.`,
 ];
@@ -197,6 +225,15 @@ else if(wst&&wst.day===day&&wst.status==='lost')wl=`Today's word won. Tomorrow, 
 else wl='Today: unsolved';
 const streak=ws&&ws.lastDay!=null&&ws.lastDay>=day-1?ws.streak:0;
 document.getElementById('stWordle').textContent=`${wl} · Streak ${streak}`;
+const lvW=load('wordle-levels',null);
+if(lvW&&lvW.level>1)document.getElementById('stWordle').textContent+=` · Level ${Math.min(lvW.level,100)}`;
+const lvL=load('ladder-levels',null);
+document.getElementById('stLadder').textContent=lvL&&lvL.level>1?`Level ${Math.min(lvL.level,100)} · ${Object.values(lvL.stars).reduce((a,b)=>a+b,0)} ★ earned`:'Not yet attempted';
+const wal=getWallet(),rk=rankInfo(wal.xp);
+document.getElementById('rkName').textContent=N;
+document.getElementById('rkTitle').textContent=`Rank ${rk.n}: ${rk.title}`;
+document.getElementById('rkBar').style.width=rk.pct+'%';
+document.getElementById('rkMeta').innerHTML=`<span>${wal.points} pts to spend</span><span>${rk.next?rk.toNext+' XP to '+rk.next:'Top rank!'}</span>`;
 const sb=load('scramble-best',null),vb=load('vocab-best',null),vl=load('vocab-learned',[]);
 document.getElementById('stScramble').textContent=sb==null?'Not yet attempted':`Best round: ${sb} / 100`;
 document.getElementById('stVocab').textContent=vb==null?'Not yet attempted':`Best: ${vb}/10 · ${vl.length} words mastered`;

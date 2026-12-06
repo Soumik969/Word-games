@@ -54,3 +54,16 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 .word-def i{font-family:var(--serif);color:var(--muted)}
 .kicker{font:700 .68rem var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
 .hint-line{color:var(--muted);font-size:.8rem;text-align:center;margin-top:16px;font-style:italic;font-family:var(--serif)}
+
+/* rank + points ticker under the masthead */
+.ticker{display:flex;align-items:center;justify-content:center;gap:12px;max-width:760px;width:100%;margin:0 auto;padding:7px 16px;border-bottom:1px solid var(--ink);font:600 .68rem var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.ticker b{font-weight:800}
+.tk-bar{flex:0 1 120px;height:5px;background:var(--line);position:relative}
+.tk-bar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.hints{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.hbtn{background:none;border:1.5px solid var(--ink);color:var(--ink);font:700 .68rem var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;cursor:pointer;border-radius:2px}
+.hbtn:hover:not(:disabled){background:var(--ink);color:var(--paper)}
+.hbtn:disabled{opacity:.35;cursor:default}
+.hbtn small{font-weight:600;opacity:.7;margin-left:4px}
+.stars{font-size:2rem;letter-spacing:4px;color:var(--yellow);text-align:center}
+.stars .off{color:var(--line)}

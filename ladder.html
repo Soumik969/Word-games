@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Word Ladder · The Soumik Gazette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .top{display:flex;justify-content:space-between;width:100%;font:700 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+  .goal{text-align:center;font:italic 1.15rem var(--serif);margin:4px 0 16px}
+  .goal b{font-style:normal;font-family:var(--sans);letter-spacing:.08em}
+  .ladder{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+  .rung{display:flex;gap:5px;align-items:center;position:relative}
+  .rung .n{position:absolute;left:-30px;font:700 .65rem var(--sans);color:var(--muted);width:22px;text-align:right}
+  .lt{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);font:800 1.45rem var(--sans);text-transform:uppercase;background:var(--paper)}
+  .rung.start .lt{background:var(--ink);color:var(--paper)}
+  .rung.end .lt{border-style:dashed;color:var(--muted)}
+  .rung.end.done .lt{border-style:solid;background:var(--green);border-color:var(--green);color:#fff}
+  .lt.ch{background:var(--yellow);border-color:var(--yellow);color:#fff}
+  .rung.hinted .lt{border-color:var(--muted);color:var(--muted)}
+  .rung.hinted .lt.ch{background:var(--muted);border-color:var(--muted);color:var(--paper)}
+  .dots{height:10px;border-left:2px dotted var(--line)}
+  form.entry{display:flex;gap:6px;align-items:center;margin:4px 0}
+  #inp{width:214px;height:48px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:800 1.45rem var(--sans);letter-spacing:.9em;text-indent:.9em;text-transform:uppercase;text-align:left;padding:0 0 0 12px;border-radius:0;outline:none}
+  #inp:focus{box-shadow:3px 3px 0 var(--ink)}
+  #inp::placeholder{letter-spacing:.1em;text-indent:0;font:italic 400 .95rem var(--serif);text-transform:none;color:var(--muted)}
+  .go{height:48px;padding:0 14px}
+  .shake{animation:shake .4s}
+  @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  .result{text-align:center;margin-top:10px}
+  .result h2{font:900 1.8rem var(--serif);margin:6px 0}
+  .sol{font:600 .95rem var(--sans);letter-spacing:.1em;text-transform:uppercase;margin:8px 0}
+  .earned{border:1.5px dashed var(--ink);padding:8px;font:700 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase;margin:10px 0}
+  .ex{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px 0}.ex .lt{width:30px;height:30px;font-size:.95rem}
+</style>
+</head>
+<body>
+<header class="mast">
+  <a class="tbtn l" href="index.html">← Gazette</a>
+  <h1>Word Ladder<small id="sub">Puzzle No. 4</small></h1>
+  <div class="r"><button class="tbtn" onclick="openModal('help')">Help</button><button class="tbtn" data-theme-btn onclick="toggleTheme()">Night</button></div>
+</header>
+<div class="ticker" id="ticker"></div>
+<main>
+  <div class="card">
+    <div class="top"><span id="lvl"></span><span id="par"></span></div>
+    <div class="goal" id="goal"></div>
+    <div class="ladder" id="ladder"></div>
+    <div class="result" id="result"></div>
+    <div class="hints" id="tools">
+      <button class="hbtn" onclick="undo()">Undo</button>
+      <button class="hbtn" id="hintBtn" onclick="hint()">Show next word<small>20 pts</small></button>
+      <button class="hbtn" onclick="giveUp()">Give up</button>
+    </div>
+  </div>
+  <p class="hint-line">Change one letter at a time. Every step must be a real word.</p>
+</main>
+
+<div class="modal-bg" id="help"><div class="modal">
+  <button class="close">×</button>
+  <h2>How to play</h2>
+  <p>Turn the top word into the bottom word. Change <b>exactly one letter</b> each step, and every step must be a real 4-letter word.</p>
+  <div class="ex">
+    <div class="rung"><div class="lt">c</div><div class="lt">o</div><div class="lt">l</div><div class="lt">d</div></div>
+    <div class="rung"><div class="lt">c</div><div class="lt">o</div><div class="lt ch">r</div><div class="lt">d</div></div>
+    <div class="rung"><div class="lt">c</div><div class="lt ch">a</div><div class="lt">r</div><div class="lt">d</div></div>
+    <div class="rung"><div class="lt ch">w</div><div class="lt">a</div><div class="lt">r</div><div class="lt">d</div></div>
+    <div class="rung"><div class="lt">w</div><div class="lt">a</div><div class="lt">r</div><div class="lt ch">m</div></div>
+  </div>
+  <p><b>Par</b> is the fewest steps possible. Finish in par for ★★★, within 2 extra steps for ★★. Levels get longer as you go.</p>
+  <p>Stuck? <b>Show next word</b> costs 20 points.</p>
+</div></div>
+
+<script src="js/common.js"></script>
+<script src="js/ladder-words.js"></script>
+<script>
+const NL=LADDERS.length;
+function getLv(){return load('ladder-levels',{level:1,stars:{}});}
+let L,puzzle,steps,hinted,status,inp;
+
+function start(level){
+  const lv=getLv();
+  L=level??Math.min(lv.level,NL);
+  puzzle=LADDERS[L-1];
+  const saved=load('ladder-state',null);
+  if(saved&&saved.L===L&&saved.status==='playing'){steps=saved.steps;hinted=saved.hinted;}
+  else{steps=[puzzle[0]];hinted=[];}
+  status='playing';
+  persist();draw();
+}
+function persist(){save('ladder-state',{L,steps,hinted,status});}
+const par=()=>puzzle.length-1;
+const target=()=>puzzle[puzzle.length-1];
+function diff(a,b){let d=0;for(let i=0;i<4;i++)if(a[i]!==b[i])d++;return d;}
+
+function rungHTML(w,prev,cls,n){
+  return `<div class="rung ${cls}">${n!=null?`<span class="n">${n}</span>`:''}${[...w].map((c,i)=>`<div class="lt ${prev&&prev[i]!==c?'ch':''}">${c}</div>`).join('')}</div>`;
+}
+function draw(){
+  document.getElementById('lvl').textContent=L<=NL?`Level ${L} of ${NL}`:'All levels done';
+  document.getElementById('par').textContent=`Par ${par()} · Steps ${steps.length-1}`;
+  document.getElementById('sub').textContent=`Puzzle No. 4 · Level ${L}`;
+  document.getElementById('goal').innerHTML=`Turn <b>${puzzle[0].toUpperCase()}</b> into <b>${target().toUpperCase()}</b>`;
+  let h=rungHTML(steps[0],null,'start');
+  for(let i=1;i<steps.length;i++)h+=rungHTML(steps[i],steps[i-1],hinted.includes(i)?'hinted':(steps[i]===target()?'end done':''),i);
+  if(status==='playing'){
+    h+=`<form class="entry" id="entryForm" autocomplete="off"><input id="inp" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" placeholder="next word…"><button class="btn go">Go</button></form>`;
+    h+='<div class="dots"></div>'+rungHTML(target(),null,'end');
+  }
+  document.getElementById('ladder').innerHTML=h;
+  document.getElementById('tools').style.display=status==='playing'?'':'none';
+  if(status==='playing'){
+    inp=document.getElementById('inp');
+    document.getElementById('entryForm').onsubmit=e=>{e.preventDefault();step(inp.value);};
+    inp.addEventListener('input',()=>{inp.value=inp.value.toLowerCase().replace(/[^a-z]/g,'').slice(0,4);});
+    if(!matchMedia('(pointer:coarse)').matches)inp.focus();
+  }
+}
+function bad(msg){toast(msg);const f=document.getElementById('entryForm');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');}
+function step(w){
+  if(status!=='playing')return;
+  w=(w||'').toLowerCase().trim();
+  const prev=steps[steps.length-1];
+  if(w.length!==4)return bad('Words have 4 letters');
+  if(diff(w,prev)!==1)return bad('Change exactly one letter');
+  if(!LADDER_ALLOWED.has(w)&&!LADDER_COMMON.has(w))return bad('Not in word list');
+  if(steps.includes(w))return bad('Already used that word');
+  steps.push(w);
+  if(w===target())return win();
+  persist();draw();
+}
+function undo(){
+  if(steps.length<=1)return;
+  steps.pop();hinted=hinted.filter(i=>i<steps.length);persist();draw();
+}
+// Shortest path from the current word, through common words first
+function nextOnPath(from){
+  for(const S of [LADDER_COMMON,LADDER_ALLOWED]){
+    const prev=new Map([[from,null]]),q=[from];
+    while(q.length){
+      const x=q.shift();
+      if(x===target()){let y=x;while(prev.get(y)!==from&&prev.get(y)!==null)y=prev.get(y);return y;}
+      for(let i=0;i<4;i++)for(const c of 'abcdefghijklmnopqrstuvwxyz'){
+        const y=x.slice(0,i)+c+x.slice(i+1);
+        if(y!==x&&(S.has(y)||y===target())&&!prev.has(y)){prev.set(y,x);q.push(y);}
+      }
+    }
+  }
+  return null;
+}
+function hint(){
+  if(status!=='playing')return;
+  const nx=nextOnPath(steps[steps.length-1]);
+  if(!nx)return toast('No path from here. Try Undo.');
+  if(!spendPoints(20))return;
+  steps.push(nx);hinted.push(steps.length-1);
+  if(nx===target())return win();
+  persist();draw();
+}
+function win(){
+  status='won';
+  const n=steps.length-1,st=n<=par()?3:n<=par()+2?2:1;
+  const lv=getLv(),prev=lv.stars[L]||0;
+  let pts=30+st*10;if(!prev)pts+=15;
+  pts=Math.max(5,pts-hinted.length*10);
+  lv.stars[L]=Math.max(prev,st);
+  if(L===lv.level)lv.level=L+1;
+  save('ladder-levels',lv);persist();draw();
+  addPoints(pts);
+  document.getElementById('result').innerHTML=`<h2>Ladder climbed!</h2>
+    <div class="stars">${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span></div>
+    <p class="muted">${n} steps · par ${par()}${hinted.length?` · ${hinted.length} hint${hinted.length>1?'s':''}`:''}</p>
+    <div class="earned">+${pts} points earned</div>
+    ${n>par()?`<p class="sol">Shortest: ${puzzle.join(' → ')}</p>`:''}
+    ${L<NL?`<button class="btn" onclick="next()">Next level →</button>`:'<p>You finished every level! 🏆</p>'}`;
+}
+function giveUp(){
+  if(status!=='playing')return;
+  status='gaveup';persist();draw();
+  document.getElementById('result').innerHTML=`<h2>Here's one way</h2><p class="sol">${puzzle.join(' → ')}</p>
+    <button class="btn secondary" onclick="retry()">Try again</button> ${L<NL?'<button class="btn" onclick="skip()">Skip level</button>':''}`;
+}
+function retry(){document.getElementById('result').innerHTML='';save('ladder-state',null);start(L);}
+function skip(){const lv=getLv();if(L===lv.level)lv.level=L+1;save('ladder-levels',lv);next();}
+function next(){document.getElementById('result').innerHTML='';save('ladder-state',null);start();}
+
+start();
+if(!load('ladder-seen-help',false)){openModal('help');save('ladder-seen-help',true);}
+</script>
+</body>
+</html>

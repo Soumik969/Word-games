@@ -29,3 +29,38 @@ function load(key,def){try{const v=JSON.parse(localStorage.getItem(key));return 
 function save(key,v){localStorage.setItem(key,JSON.stringify(v));}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function todayIndex(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/864e5);}
+
+// ----- Points & ranks (shared by every game) -----
+// "points" can be spent on hints; "xp" is everything ever earned and decides your rank.
+const RANKS=[
+  [0,'Paperboy'],[150,'Copy Runner'],[400,'Proofreader'],[750,'Cub Reporter'],[1200,'Columnist'],
+  [1800,'Sub-Editor'],[2600,'Puzzle Setter'],[3600,'Senior Editor'],[5000,'Editor-in-Chief'],[7000,'Lexicon Legend']
+];
+function getWallet(){return load('wg-wallet',{points:50,xp:0});}
+function rankInfo(xp){
+  let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1][0])i++;
+  const next=RANKS[i+1];
+  return {n:i+1,title:RANKS[i][1],next:next?next[1]:null,toNext:next?next[0]-xp:0,
+          pct:next?Math.round(100*(xp-RANKS[i][0])/(next[0]-RANKS[i][0])):100};
+}
+function addPoints(n,why){
+  if(n<=0)return;
+  const w=getWallet(),before=rankInfo(w.xp).n;
+  w.points+=n;w.xp+=n;save('wg-wallet',w);renderTicker();
+  const r=rankInfo(w.xp);
+  if(r.n>before)setTimeout(()=>toast(`Promoted! You are now ${r.title} 🗞️`,3000),1600);
+  else if(why)toast(`+${n} points · ${why}`,1800);
+}
+function spendPoints(n){
+  const w=getWallet();
+  if(w.points<n){toast(`Need ${n} points. You have ${w.points}.`,2000);return false;}
+  w.points-=n;save('wg-wallet',w);renderTicker();return true;
+}
+function renderTicker(){
+  const el=document.getElementById('ticker');if(!el)return;
+  const w=getWallet(),r=rankInfo(w.xp);
+  el.innerHTML=`<span>Rank ${r.n} · <b>${r.title}</b></span>`+
+    `<span class="tk-bar" title="${r.next?r.toNext+' XP to '+r.next:'Top rank!'}"><i style="width:${r.pct}%"></i></span>`+
+    `<span><b>${w.points}</b> pts</span>`;
+}
+document.addEventListener('DOMContentLoaded',renderTicker);

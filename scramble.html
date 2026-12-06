@@ -42,6 +42,7 @@
   <h1>Word Scramble<small>Puzzle No. 2</small></h1>
   <div class="r"><button class="tbtn" data-theme-btn onclick="toggleTheme()">Night</button></div>
 </header>
+<div class="ticker" id="ticker"></div>
 <main>
   <div class="card" id="game">
     <div class="top"><span id="prog"></span><span>Score: <span id="score">0</span></span></div>
@@ -169,7 +170,8 @@ function showResult(){
   document.getElementById('game').style.display='none';
   const r=document.getElementById('result');r.style.display='';
   const best=Math.max(load('scramble-best',0),score);save('scramble-best',best);
-  r.innerHTML=`<h2>Round complete</h2><div class="big">${score}</div><p class="muted">out of ${ROUND*10} · best ${best}</p>`+
+  addPoints(score,'round complete');
+  r.innerHTML=`<h2>Round complete</h2><div class="big">${score}</div><p class="muted">out of ${ROUND*10} · best ${best}</p><div style="border:1.5px dashed var(--ink);padding:8px;font:700 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase">+${score} points earned</div>`+
     (missed.length?`<div class="missed"><h3>Words to review</h3>${missed.map(w=>`<div><b>${w[0]}</b> <span class="muted">(${w[1]})</span> — ${w[2]}<br><i class="muted">${w[3]}</i></div>`).join('')}</div>`:'<p>Perfect, no misses! 🎉</p>')+
     `<br><button class="btn" onclick="start()">Play again</button>`;
 }
