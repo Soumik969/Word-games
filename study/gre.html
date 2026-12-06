@@ -495,7 +495,7 @@ function drawCard(){
   const c=document.getElementById('card'),a=document.getElementById('cardActs'),pos=document.getElementById('cardPos'),nt=document.getElementById('cardNote');
   nt.innerHTML='';
   if(!deck.length){
-    const msg={star:'Star some words in Browse to study them here.',seen:'Words from your daily plan collect here. Start with the Today tab.',slip:'No words are slipping right now. Words you learned and then missed show up here.'}[deckKind]||'Nothing left to learn here. Impressive.';
+    const msg={star:'Star some words in Browse to study them here.',seen:'Words from your daily plan collect here. Start with the Today tab.',slip:'No words are slipping right now. Words you learned and then missed show up here.'}[deckKind]||'No words left in this deck.';
     c.innerHTML=`<div class="empty">${msg}</div>`;a.innerHTML='';pos.textContent='';return;
   }
   if(di>=deck.length){

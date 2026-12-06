@@ -17,13 +17,14 @@
   .motto span{font:600 .66rem var(--sans);letter-spacing:.14em;text-transform:uppercase;margin:0 10px;font-style:normal;color:var(--muted)}
 
   .front{display:grid;grid-template-columns:1fr 290px;gap:28px;margin-top:22px}
-  .lead h2{font-family:var(--serif);font-weight:900;font-size:clamp(1.8rem,4.4vw,2.9rem);line-height:1.04;letter-spacing:-.015em;margin:6px 0 12px;cursor:pointer}
-  .lead h2:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+  .lead h2{font-family:var(--serif);font-weight:900;font-size:clamp(1.8rem,4.4vw,2.9rem);line-height:1.04;letter-spacing:-.015em;margin:6px 0 12px}
   .lead .deck{font:italic 400 1.18rem/1.45 var(--serif);color:var(--muted);margin:0 0 12px}
-  .byline{font:700 .68rem var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .body-cols{columns:2 220px;column-gap:24px;column-rule:1px solid var(--line);margin-top:14px;font:400 1.02rem/1.55 var(--serif);text-align:justify;hyphens:auto}
-  .body-cols p{margin:0 0 10px}
-  .body-cols p:first-child::first-letter{float:left;font:900 3.6rem/.8 var(--serif);padding:6px 8px 0 0}
+  .todo{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+  .todo li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .todo a{font:700 1.1rem var(--serif);text-decoration:none;color:var(--ink)}
+  .todo a:hover{text-decoration:underline;text-underline-offset:3px}
+  .todo span{font:600 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:right}
+  .todo .ok{color:var(--green)}
 
   .wotd{border:2px solid var(--ink);padding:14px 16px;align-self:start;position:relative;background:var(--paper)}
   .wotd::after{content:"";position:absolute;inset:5px;border:1px solid var(--ink);pointer-events:none}
@@ -82,7 +83,6 @@
     .game{border-right:0;border-bottom:1px solid var(--line)}
     .classifieds div{border-right:0;border-bottom:1px dashed var(--line)}
     .strip .hide-sm{display:none}
-    .body-cols p:not(:first-child){display:none}
     .title{margin-top:12px}
   }
 </style>
@@ -92,20 +92,19 @@
   <div class="strip">
     <span id="vol">Vol. I</span>
     <span id="date"></span>
-    <span class="hide-sm">Price: Free · Ads: None</span>
+    <span class="hide-sm">Free · No ads</span>
     <button data-theme-btn onclick="toggleTheme()">Night</button>
   </div>
 
   <div class="title">The <em>Soumik</em> Gazette</div>
-  <div class="motto"><span>Est. 2026</span>“All the words that are fit to guess”<span id="edition">Morning Ed.</span></div>
+  <div class="motto"><span>Est. 2026</span>Word games and English practice<span id="edition">Morning Ed.</span></div>
 
   <div class="front">
     <article class="lead">
-      <div class="kicker" id="kicker">Breaking</div>
-      <h2 id="headline" title="Click for another headline"></h2>
+      <div class="kicker" id="kicker">Today</div>
+      <h2 id="headline"></h2>
       <p class="deck" id="deck"></p>
-      <div class="byline">By the Gazette's Word Desk · Filed from your browser</div>
-      <div class="body-cols" id="story"></div>
+      <ul class="todo" id="todo"></ul>
     </article>
 
     <div class="side-col">
@@ -132,7 +131,7 @@
       <span class="kicker">Puzzle No. 1 · Daily</span>
       <div class="art"><div class="mini"><b class="x">G</b><b class="y">U</b><b class="g">E</b><b class="x">S</b><b class="g">S</b></div></div>
       <h3>Wordle</h3>
-      <p>Guess the hidden word. Choose 3 letters for a warm-up or 7 for a real fight. Daily, levels and practice.</p>
+      <p>Guess the hidden word in six tries. 3 to 7 letters, with a daily word, levels and practice mode.</p>
       <div class="st" id="stWordle"></div>
       <span class="go">Play today's</span>
     </a>
@@ -143,15 +142,15 @@
         <b style="left:88px;top:26px;transform:rotate(-4deg)">O</b><b style="left:130px;top:8px;transform:rotate(11deg)">W</b>
       </div></div>
       <h3>Word Scramble</h3>
-      <p>The letters fell out of the dictionary. Use the definition to put them back. Easy, Medium or Hard.</p>
+      <p>Put the letters back in order, using the definition as a clue. Easy, Medium or Hard.</p>
       <div class="st" id="stScramble"></div>
       <span class="go">Unscramble</span>
     </a>
     <a class="game" href="vocab.html">
       <span class="kicker">Puzzle No. 3 · Vocabulary</span>
-      <div class="art"><div class="entry"><b>lu·cid</b> <i>adj.</i><div>clear and easy to understand; see also: Soumik after coffee.</div></div></div>
+      <div class="art"><div class="entry"><b>lu·cid</b> <i>adj.</i><div>clear and easy to understand.</div></div></div>
       <h3>Vocab Quiz</h3>
-      <p>Ten words, four meanings each. Pick right, then see the word used in a real sentence.</p>
+      <p>Ten words, four meanings each. After each answer you see the word used in a sentence.</p>
       <div class="st" id="stVocab"></div>
       <span class="go">Take the quiz</span>
     </a>
@@ -171,18 +170,17 @@
 
   <div class="section">The Reference Desk</div>
   <a class="refdesk" href="study/">
-    <div><span class="kicker">New section · Study</span><h3>GRE words, speaking and a full dictionary</h3>
-    <p>300 GRE words with flashcards and quizzes, phrases that make your spoken English sound natural, and a dictionary for any word you meet.</p></div>
+    <div><span class="kicker">Study</span><h3>GRE words, speaking and a full dictionary</h3>
+    <p>About 4,000 GRE words with a daily review plan and a record of what you have learned, 460 speaking phrases, and a dictionary.</p></div>
     <span class="go">Open the desk</span>
   </a>
 
   <div class="classifieds">
-    <div><b>Lost</b>One (1) vowel, last seen in a Wordle guess. Answers to “E”. Reward: bragging rights.</div>
-    <div><b>Promotions</b>Earn points in any puzzle to rise from Paperboy to Lexicon Legend. Spend them on hints when stuck. No refunds.</div>
-    <div><b>Notice</b>All progress is stored in this browser. Clearing your history will erase your streak, and your dignity.</div>
+    <div><b>Points</b>Win games to earn points and spend them on hints. Points also move you up 10 ranks, from Paperboy to Lexicon Legend.</div>
+    <div><b>Saving</b>Progress is saved in this browser only. To move it to another device, save a backup in GRE Words → Record and restore it there.</div>
+    <div><b>Night mode</b>Follows your device's dark mode. The Night / Day button at the top overrides it.</div>
   </div>
 </div>
-<footer>Printed fresh each visit · No advertisers were harmed, because none were let in.</footer>
 
 <script src="js/common.js"></script>
 <script src="js/vocab.js"></script>
@@ -196,34 +194,28 @@ const h=now.getHours();
 const ed=h<5?'Late Night Ed.':h<12?'Morning Ed.':h<17?'Afternoon Ed.':h<21?'Evening Ed.':'Late Night Ed.';
 document.getElementById('edition').textContent=ed;
 
-const STORIES=[
-  [`${N} Enters the Arena; Dictionary Reportedly “Nervous”`,
-   `Sources inside the Oxford English Dictionary confirm a sharp rise in anxiety among five-letter words.`],
-  [`Local Genius ${N} Builds Own Word Arena, Bans All Ads`,
-   `Pop-ups, cookie banners and “watch a video for one more guess” were escorted off the premises at dawn.`],
-  [`${N} Spotted Near the Letter Q Again. Neighbours Advise Caution.`,
-   `Witnesses describe the suspect as “clearly looking for a U.” Police have not ruled out a triple-word score.`],
-  [`Experts Confirm: ${N}'s Vocabulary Now “Dangerously Large”`,
-   `Scientists warn that, at current rates, “ubiquitous” may soon appear in casual conversation.`],
-  [`${N} Vows to Crack Today's Wordle in Three. Critics: “Bold.”`,
-   `The opening word remains a closely guarded secret. Rivals suspect it begins with a vowel.`],
-  [`Advertisers Weep as ${N} Plays Word Games in Total Peace`,
-   `“We had a 30-second video ready and everything,” said one tearful marketing executive.`],
-];
-const BODY=[
-  `Welcome back to the arena, ${N}. Today's edition carries four puzzles, a word worth stealing and, as always, zero advertisements. The editors checked twice.`,
-  `Readers are reminded that a Wordle streak is a fragile thing, like a soufflé or a good mood on Monday. Protect it daily. Guess wisely. Do not start with “XYLYL”.`,
-  `Should the daily puzzle prove too easy, practice mode offers an endless supply of words, and the Vocab Quiz awaits anyone who thinks “pragmatic” is a type of cheese.`,
-];
-let si=Math.floor(Math.random()*STORIES.length);
-function showStory(){
-  document.getElementById('headline').textContent=STORIES[si][0];
-  document.getElementById('deck').textContent=STORIES[si][1];
-}
-document.getElementById('headline').onclick=()=>{si=(si+1)%STORIES.length;showStory();};
-showStory();
+const t=todayIndex();
+const plan=load('gre-plan',null),srs=load('gre-srs',{}),gbox=load('gre-box',{});
+const planToday=plan&&plan.day===t?plan:null;
+const greNew=planToday?planToday.new.filter(x=>!planToday.done.includes(x)).length:load('gre-daily',10);
+const greRev=Object.keys(srs).filter(x=>srs[x].d<=t&&!(planToday&&planToday.new.includes(x))).length;
+const greLearned=Object.values(gbox).filter(v=>v>=2).length;
+const wlLen=load('wordle-len',5),wlSfx=wlLen===5?'':'-'+wlLen;
+const wlState=load('wordle-state-daily'+wlSfx,null),wlStats=load('wordle-stats-daily'+wlSfx,null);
+const wlDone=wlState&&wlState.day===day&&(wlState.status==='won'||wlState.status==='lost');
+const wlStreak=wlStats&&wlStats.lastDay!=null&&wlStats.lastDay>=day-1?wlStats.streak:0;
+
+const left=[];
+if(greRev+greNew)left.push(`${greRev+greNew} GRE card${greRev+greNew===1?'':'s'}`);
+if(!wlDone)left.push('the daily Wordle');
 document.getElementById('kicker').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+`, ${N}`;
-document.getElementById('story').innerHTML=BODY.map(p=>`<p>${p}</p>`).join('');
+document.getElementById('headline').textContent=left.length?`Still to do today: ${left.join(' and ')}`:'Everything for today is done';
+document.getElementById('deck').textContent=`${greLearned} GRE word${greLearned===1?'':'s'} learned · Wordle streak ${wlStreak}`;
+const wlNote=!wlState||wlState.day!==day?'Not played yet':wlState.status==='won'?`Solved in ${wlState.guesses.length}`:wlState.status==='lost'?'Out of guesses':'In progress';
+const greNote=greRev+greNew?`${greRev} review${greRev===1?'':'s'} · ${greNew} new`:'Done';
+document.getElementById('todo').innerHTML=
+  `<li><a href="wordle.html">Daily Wordle (${wlLen} letters)</a><span class="${wlDone?'ok':''}">${wlNote}</span></li>`+
+  `<li><a href="study/gre.html">GRE daily plan</a><span class="${greRev+greNew?'':'ok'}">${greNote}</span></li>`;
 
 const w=VOCAB[(day*37)%VOCAB.length];
 document.getElementById('wotdW').textContent=w[0];
@@ -235,7 +227,7 @@ const wl5=load('wordle-len',5),wsx=wl5===5?'':'-'+wl5;
 const ws=load('wordle-stats-daily'+wsx,null),wst=load('wordle-state-daily'+wsx,null);
 let wl;
 if(wst&&wst.day===day&&wst.status==='won')wl=`Solved today in ${wst.guesses.length} ✓`;
-else if(wst&&wst.day===day&&wst.status==='lost')wl=`Today's word won. Tomorrow, revenge.`;
+else if(wst&&wst.day===day&&wst.status==='lost')wl='Today: out of guesses';
 else wl='Today: unsolved';
 const streak=ws&&ws.lastDay!=null&&ws.lastDay>=day-1?ws.streak:0;
 document.getElementById('stWordle').textContent=`${wl} · Streak ${streak}`;

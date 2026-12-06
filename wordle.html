@@ -437,7 +437,7 @@ function finish(r){
   addPoints(pts);
   if(won){
     board.children[r].classList.add('win');
-    toast(['Genius!','Magnificent!','Impressive!','Splendid!','Great!','Nice!','Close one!','Phew!'][r],1500);
+    toast(`Solved in ${r+1} ${r?'guesses':'guess'}`,1500);
   } else toast(state.answer.toUpperCase(),2500);
   setTimeout(showStats,1700);
 }
