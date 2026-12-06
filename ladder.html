@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-  .top{display:flex;justify-content:space-between;width:100%;font:700 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+  .top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;width:100%;font:700 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
   .goal{text-align:center;font:italic 1.15rem var(--serif);margin:4px 0 16px}
   .goal b{font-style:normal;font-family:var(--sans);letter-spacing:.08em}
   .ladder{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
@@ -34,6 +34,9 @@
   .sol{font:600 .95rem var(--sans);letter-spacing:.1em;text-transform:uppercase;margin:8px 0}
   .earned{border:1.5px dashed var(--ink);padding:8px;font:700 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase;margin:10px 0}
   .ex{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px 0}.ex .lt{width:30px;height:30px;font-size:.95rem}
+  .lt.pick{box-shadow:0 0 0 3px var(--accent);position:relative}
+  .lt.pick::after{content:"";position:absolute;bottom:-11px;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--accent)}
+  .tier{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -52,6 +55,7 @@
     <div class="result" id="result"></div>
     <div class="hints" id="tools">
       <button class="hbtn" onclick="undo()">Undo</button>
+      <button class="hbtn" onclick="letterHint()">Which letter?<small>10 pts</small></button>
       <button class="hbtn" id="hintBtn" onclick="hint()">Show next word<small>20 pts</small></button>
       <button class="hbtn" onclick="giveUp()">Give up</button>
     </div>
@@ -62,7 +66,7 @@
 <div class="modal-bg" id="help"><div class="modal">
   <button class="close">×</button>
   <h2>How to play</h2>
-  <p>Turn the top word into the bottom word. Change <b>exactly one letter</b> each step, and every step must be a real word of the same length. Pick <b>3</b> letters for beginner ladders, <b>5</b> for the toughest.</p>
+  <p>Turn the top word into the bottom word. Change <b>exactly one letter</b> each step, and every step must be a real word of the same length. Pick <b>3</b> letters for the gentlest ladders, <b>5</b> for the toughest.</p>
   <div class="ex">
     <div class="rung"><div class="lt">c</div><div class="lt">o</div><div class="lt">l</div><div class="lt">d</div></div>
     <div class="rung"><div class="lt">c</div><div class="lt">o</div><div class="lt ch">r</div><div class="lt">d</div></div>
@@ -70,8 +74,9 @@
     <div class="rung"><div class="lt ch">w</div><div class="lt">a</div><div class="lt">r</div><div class="lt">d</div></div>
     <div class="rung"><div class="lt">w</div><div class="lt">a</div><div class="lt">r</div><div class="lt ch">m</div></div>
   </div>
-  <p><b>Par</b> is the fewest steps possible. Finish in par for ★★★, within 2 extra steps for ★★. Levels get longer as you go.</p>
-  <p>Stuck? <b>Show next word</b> costs 20 points.</p>
+  <p><b>Par</b> is the shortest ladder using everyday words. Finish in par for ★★★, with one extra step for ★★. Find a shorter one and you beat par.</p>
+  <p>Levels get longer as you go, and the harder ones need <b>detours</b>: sometimes you have to change a letter away from the goal to get past a dead end.</p>
+  <p>Stuck? <b>Which letter?</b> (10 points) shows which letter to change next. <b>Show next word</b> (20 points) fills in the next step.</p>
 </div></div>
 
 <script src="js/common.js"></script>
@@ -82,37 +87,41 @@ let D,NL;
 const sfx=()=>LEN===4?'':'-'+LEN;
 function useLength(n){
   LEN=n;D=LADDER_DATA[n];NL=D.puzzles.length;
+  if(!D.all)D.all=new Set([...D.common,...D.allowed]);
   document.querySelectorAll('#lens button').forEach(b=>b.classList.toggle('on',+b.dataset.l===n));
 }
 function pickLength(n){if(n===LEN)return;save('ladder-len',n);useLength(n);document.getElementById('result').innerHTML='';start();}
 function getLv(){return load('ladder-levels'+sfx(),{level:1,stars:{}});}
-let L,puzzle,steps,hinted,status,inp;
+let L,puzzle,steps,hinted,status,inp,pick=-1,lhints=0;
 
 function start(level){
   const lv=getLv();
   L=level??Math.min(lv.level,NL);
   puzzle=D.puzzles[L-1];
   const saved=load('ladder-state'+sfx(),null);
-  if(saved&&saved.L===L&&saved.status==='playing'){steps=saved.steps;hinted=saved.hinted;}
-  else{steps=[puzzle[0]];hinted=[];}
+  if(saved&&saved.L===L&&saved.status==='playing'&&saved.steps[0]===puzzle[0]){steps=saved.steps;hinted=saved.hinted;lhints=saved.lhints||0;}
+  else{steps=[puzzle[0]];hinted=[];lhints=0;}
+  pick=-1;
   status='playing';
   persist();draw();
 }
-function persist(){save('ladder-state'+sfx(),{L,steps,hinted,status});}
+function persist(){save('ladder-state'+sfx(),{L,steps,hinted,lhints,status});}
+function tierName(p){return p<=5?'Warm-up':p<=7?'Tricky':p<=9?'Hard':'Fiendish';}
 const par=()=>puzzle.length-1;
 const target=()=>puzzle[puzzle.length-1];
 function diff(a,b){let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d;}
 
-function rungHTML(w,prev,cls,n){
-  return `<div class="rung ${cls}">${n!=null?`<span class="n">${n}</span>`:''}${[...w].map((c,i)=>`<div class="lt ${prev&&prev[i]!==c?'ch':''}">${c}</div>`).join('')}</div>`;
+function rungHTML(w,prev,cls,n,mark){
+  return `<div class="rung ${cls}">${n!=null?`<span class="n">${n}</span>`:''}${[...w].map((c,i)=>`<div class="lt ${prev&&prev[i]!==c?'ch':''}${i===mark?' pick':''}">${c}</div>`).join('')}</div>`;
 }
 function draw(){
-  document.getElementById('lvl').textContent=L<=NL?`Level ${L} of ${NL}`:'All levels done';
+  document.getElementById('lvl').innerHTML=`Level ${L} of ${NL} · <span class="tier">${tierName(par())}</span>`;
   document.getElementById('par').textContent=`Par ${par()} · Steps ${steps.length-1}`;
   document.getElementById('sub').textContent=`Puzzle No. 4 · ${LEN} letters`;
   document.getElementById('goal').innerHTML=`Turn <b>${puzzle[0].toUpperCase()}</b> into <b>${target().toUpperCase()}</b>`;
-  let h=rungHTML(steps[0],null,'start');
-  for(let i=1;i<steps.length;i++)h+=rungHTML(steps[i],steps[i-1],hinted.includes(i)?'hinted':(steps[i]===target()?'end done':''),i);
+  const last=steps.length-1,mk=status==='playing'?pick:-1;
+  let h=rungHTML(steps[0],null,'start',null,last===0?mk:-1);
+  for(let i=1;i<steps.length;i++)h+=rungHTML(steps[i],steps[i-1],hinted.includes(i)?'hinted':(steps[i]===target()?'end done':''),i,i===last?mk:-1);
   if(status==='playing'){
     h+=`<form class="entry" id="entryForm" autocomplete="off"><input id="inp" maxlength="${LEN}" style="width:${LEN*52+6}px" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" placeholder="next word…"><button class="btn go">Go</button></form>`;
     h+='<div class="dots"></div>'+rungHTML(target(),null,'end');
@@ -135,16 +144,16 @@ function step(w){
   if(diff(w,prev)!==1)return bad('Change exactly one letter');
   if(!D.allowed.has(w)&&!D.common.has(w))return bad('Not in word list');
   if(steps.includes(w))return bad('Already used that word');
-  steps.push(w);
+  steps.push(w);pick=-1;
   if(w===target())return win();
   persist();draw();
 }
 function undo(){
   if(steps.length<=1)return;
-  steps.pop();hinted=hinted.filter(i=>i<steps.length);persist();draw();
+  steps.pop();hinted=hinted.filter(i=>i<steps.length);pick=-1;persist();draw();
 }
 function nextOnPath(from){
-  for(const S of [D.common,D.allowed]){
+  for(const S of [D.common,D.all]){
     const prev=new Map([[from,null]]),q=[from];
     while(q.length){
       const x=q.shift();
@@ -157,28 +166,39 @@ function nextOnPath(from){
   }
   return null;
 }
+function letterHint(){
+  if(status!=='playing')return;
+  if(pick>=0)return toast(`Change letter ${pick+1}`);
+  const cur=steps[steps.length-1],nx=nextOnPath(cur);
+  if(!nx)return toast('No way through from here. Try Undo.');
+  if(!spendPoints(10))return;
+  pick=[...cur].findIndex((c,i)=>c!==nx[i]);lhints++;
+  persist();draw();toast(`Change letter ${pick+1}`);
+}
 function hint(){
   if(status!=='playing')return;
   const nx=nextOnPath(steps[steps.length-1]);
-  if(!nx)return toast('No path from here. Try Undo.');
+  if(!nx)return toast('No way through from here. Try Undo.');
   if(!spendPoints(20))return;
-  steps.push(nx);hinted.push(steps.length-1);
+  steps.push(nx);hinted.push(steps.length-1);pick=-1;
   if(nx===target())return win();
   persist();draw();
 }
 function win(){
   status='won';
-  const n=steps.length-1,st=n<=par()?3:n<=par()+2?2:1;
+  const n=steps.length-1,st=n<=par()?3:n<=par()+1?2:1;
   const lv=getLv(),prev=lv.stars[L]||0;
-  let pts=30+st*10;if(!prev)pts+=15;
-  pts=Math.max(5,pts-hinted.length*10);
+  let pts=10+par()*5+st*10;if(!prev)pts+=15;
+  if(n<par())pts+=25;
+  pts=Math.max(5,pts-hinted.length*10-lhints*5);
   lv.stars[L]=Math.max(prev,st);
   if(L===lv.level)lv.level=L+1;
   save('ladder-levels'+sfx(),lv);persist();draw();
   addPoints(pts);
-  document.getElementById('result').innerHTML=`<h2>Ladder climbed!</h2>
+  const nh=hinted.length+lhints;
+  document.getElementById('result').innerHTML=`<h2>${n<par()?'Better than par!':'Ladder climbed!'}</h2>
     <div class="stars">${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span></div>
-    <p class="muted">${n} steps · par ${par()}${hinted.length?` · ${hinted.length} hint${hinted.length>1?'s':''}`:''}</p>
+    <p class="muted">${n} steps · par ${par()}${nh?` · ${nh} hint${nh>1?'s':''}`:''}</p>
     <div class="earned">+${pts} points earned</div>
     ${n>par()?`<p class="sol">Shortest: ${puzzle.join(' → ')}</p>`:''}
     ${L<NL?`<button class="btn" onclick="next()">Next level →</button>`:'<p>You finished every level!</p>'}`;
