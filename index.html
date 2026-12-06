@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word Games</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .grid{display:grid;gap:14px;width:100%}
+  .game{display:flex;gap:14px;align-items:center;text-decoration:none;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;transition:transform .1s}
+  .game:hover{transform:translateY(-2px);border-color:var(--accent)}
+  .game .ic{font-size:2rem;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--bg);flex-shrink:0}
+  .game h3{margin:0 0 4px}
+  .game p{margin:0;color:var(--muted);font-size:.9rem}
+  .intro{text-align:center;margin:6px 0 20px}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <div class="side"></div>
+  <h1>WORD GAMES</h1>
+  <div class="side"><button class="icon-btn" onclick="toggleTheme()" title="Light/dark">◐</button></div>
+</header>
+<main>
+  <p class="intro muted">Free, ad-free games to sharpen your English.</p>
+  <div class="grid">
+    <a class="game" href="wordle.html">
+      <div class="ic">🟩</div>
+      <div><h3>Wordle</h3><p>Guess the 5-letter word in 6 tries. A new puzzle every day, plus unlimited practice.</p></div>
+    </a>
+    <a class="game" href="scramble.html">
+      <div class="ic">🔀</div>
+      <div><h3>Word Scramble</h3><p>Unscramble the letters using the meaning as a clue. Builds spelling and vocabulary.</p></div>
+    </a>
+    <a class="game" href="vocab.html">
+      <div class="ic">📖</div>
+      <div><h3>Vocab Quiz</h3><p>Pick the right meaning of a word and learn how it's used in a sentence.</p></div>
+    </a>
+  </div>
+</main>
+<footer>Your progress is saved in this browser only.</footer>
+<script src="js/common.js"></script>
+</body>
+</html>

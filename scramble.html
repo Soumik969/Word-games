@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word Scramble · Word Games</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .top{display:flex;justify-content:space-between;width:100%;margin-bottom:12px;font-weight:600}
+  .clue{font-size:1.1rem;line-height:1.4;text-align:center;margin:4px 0 18px}
+  .clue small{display:block;color:var(--muted);font-size:.8rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em}
+  .slots,.pool{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:52px;margin-bottom:14px}
+  .lt{width:44px;height:48px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;text-transform:uppercase;user-select:none}
+  .slots .lt{border:2px solid var(--border)}
+  .slots .lt.on{border-color:var(--key);cursor:pointer}
+  .slots .lt.hint{border-color:var(--yellow);color:var(--yellow)}
+  .slots.right .lt{background:var(--green);border-color:var(--green);color:#fff}
+  .slots.wrong{animation:shake .4s}
+  @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  .pool .lt{background:var(--key);color:#fff;cursor:pointer;border:0}
+  .pool .lt.used{visibility:hidden}
+  .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .result{text-align:center}
+  .result .big{font-size:3rem;font-weight:800;color:var(--accent)}
+  .missed{text-align:left;margin-top:12px}
+  .missed div{padding:6px 0;border-bottom:1px solid var(--border)}
+</style>
+</head>
+<body>
+<header>
+  <div class="side"><a class="icon-btn" href="index.html" title="All games">⌂</a></div>
+  <h1>SCRAMBLE</h1>
+  <div class="side"><button class="icon-btn" onclick="toggleTheme()" title="Light/dark">◐</button></div>
+</header>
+<main>
+  <div class="card" id="game">
+    <div class="top"><span id="prog"></span><span>Score: <span id="score">0</span></span></div>
+    <div class="clue"><small id="pos"></small><span id="meaning"></span></div>
+    <div class="slots" id="slots"></div>
+    <div class="pool" id="pool"></div>
+    <div class="actions">
+      <button class="btn secondary" onclick="useHint()">Hint (−5)</button>
+      <button class="btn secondary" onclick="clearAll()">Clear</button>
+      <button class="btn secondary" onclick="skip()">Give up</button>
+    </div>
+    <div class="word-def" id="after" style="text-align:center"></div>
+  </div>
+  <div class="card result" id="result" style="display:none"></div>
+  <p class="muted" style="font-size:.85rem;text-align:center;margin-top:14px">Tap letters or type them. Backspace removes, Enter goes to the next word.</p>
+</main>
+<script src="js/common.js"></script>
+<script src="js/vocab.js"></script>
+<script>
+const ROUND=10;
+let words,idx,score,missed,cur;
+function start(){
+  words=shuffle(VOCAB).slice(0,ROUND);idx=0;score=0;missed=[];
+  document.getElementById('game').style.display='';document.getElementById('result').style.display='none';
+  next();
+}
+function scrambleWord(w){let s;do{s=shuffle([...w]);}while(s.join('')===w&&w.length>1);return s;}
+function next(){
+  if(idx>=ROUND)return showResult();
+  const [word,pos,meaning]=words[idx];
+  cur={word,letters:scrambleWord(word),picked:[],hints:0,done:false};
+  document.getElementById('prog').textContent=`Word ${idx+1} / ${ROUND}`;
+  document.getElementById('pos').textContent=`${pos} · ${word.length} letters`;
+  document.getElementById('meaning').textContent=meaning;
+  document.getElementById('after').innerHTML='';
+  document.getElementById('score').textContent=score;
+  draw();
+}
+function draw(){
+  const slots=document.getElementById('slots'),pool=document.getElementById('pool');
+  slots.className='slots'+(cur.done&&cur.correct?' right':'');
+  slots.innerHTML='';
+  for(let i=0;i<cur.word.length;i++){
+    const d=document.createElement('div');d.className='lt';
+    const p=cur.picked[i];
+    if(p!==undefined){d.textContent=cur.letters[p];d.classList.add(i<cur.hints?'hint':'on');if(i>=cur.hints)d.onclick=()=>removeAt(i);}
+    slots.appendChild(d);
+  }
+  pool.innerHTML='';
+  cur.letters.forEach((ch,i)=>{
+    const b=document.createElement('button');b.className='lt'+(cur.picked.includes(i)?' used':'');
+    b.textContent=ch;b.onclick=()=>pick(i);pool.appendChild(b);
+  });
+}
+function pick(i){
+  if(cur.done||cur.picked.includes(i)||cur.picked.length>=cur.word.length)return;
+  cur.picked.push(i);draw();
+  if(cur.picked.length===cur.word.length)check();
+}
+function removeAt(i){if(cur.done)return;cur.picked=cur.picked.slice(0,i);draw();}
+function clearAll(){if(cur.done)return;cur.picked=cur.picked.slice(0,cur.hints);draw();}
+function typed(ch){
+  if(cur.done)return;
+  const i=cur.letters.findIndex((c,k)=>c===ch&&!cur.picked.includes(k));
+  if(i>=0)pick(i);
+}
+function useHint(){
+  if(cur.done)return;
+  // reset to hinted prefix, then add the next correct letter
+  cur.picked=cur.picked.slice(0,cur.hints);
+  const need=cur.word[cur.hints];
+  const i=cur.letters.findIndex((c,k)=>c===need&&!cur.picked.includes(k));
+  cur.picked.push(i);cur.hints++;draw();
+  if(cur.picked.length===cur.word.length)check();
+}
+function check(){
+  const guess=cur.picked.map(i=>cur.letters[i]).join('');
+  if(guess===cur.word){
+    cur.done=true;cur.correct=true;
+    const pts=Math.max(0,10-5*cur.hints);score+=pts;
+    toast(pts?`Correct! +${pts}`:'Correct!');
+    reveal();
+  } else {
+    const s=document.getElementById('slots');s.classList.add('wrong');
+    setTimeout(()=>{s.classList.remove('wrong');cur.picked=cur.picked.slice(0,cur.hints);draw();},450);
+  }
+}
+function skip(){
+  if(cur.done)return next();
+  cur.done=true;cur.correct=false;missed.push(words[idx]);
+  // fill in the answer
+  cur.picked=[];const used=new Set();
+  for(const ch of cur.word){const i=cur.letters.findIndex((c,k)=>c===ch&&!used.has(k));used.add(i);cur.picked.push(i);}
+  draw();reveal();
+}
+function reveal(){
+  draw();document.getElementById('score').textContent=score;
+  const ex=words[idx][3];
+  document.getElementById('after').innerHTML=`<i>“${ex}”</i><br><br><button class="btn" onclick="idx++;next()">Next →</button>`;
+}
+function showResult(){
+  document.getElementById('game').style.display='none';
+  const r=document.getElementById('result');r.style.display='';
+  const best=Math.max(load('scramble-best',0),score);save('scramble-best',best);
+  r.innerHTML=`<h2>Round complete</h2><div class="big">${score}</div><p class="muted">out of ${ROUND*10} · best ${best}</p>`+
+    (missed.length?`<div class="missed"><h3>Words to review</h3>${missed.map(w=>`<div><b>${w[0]}</b> <span class="muted">(${w[1]})</span> — ${w[2]}<br><i class="muted">${w[3]}</i></div>`).join('')}</div>`:'<p>Perfect, no misses! 🎉</p>')+
+    `<br><button class="btn" onclick="start()">Play again</button>`;
+}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||!cur)return;
+  if(e.key==='Enter'&&cur.done){e.preventDefault();idx++;next();}
+  else if(e.key==='Backspace'){e.preventDefault();if(!cur.done&&cur.picked.length>cur.hints){cur.picked.pop();draw();}}
+  else if(/^[a-zA-Z]$/.test(e.key))typed(e.key.toLowerCase());
+});
+start();
+</script>
+</body>
+</html>

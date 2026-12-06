@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Wordle · Word Games</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main{justify-content:space-between;padding-top:8px}
+  .modes{display:flex;gap:6px;margin-bottom:10px}
+  .modes button{background:none;border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:20px;cursor:pointer;font-weight:600}
+  .modes button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+  #board{display:grid;grid-template-rows:repeat(6,1fr);gap:5px;width:min(330px,85vw);aspect-ratio:5/6}
+  .row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+  .row.shake{animation:shake .4s}
+  .tile{border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;text-transform:uppercase;user-select:none}
+  .tile.filled{border-color:var(--key);animation:pop .1s}
+  .tile.flip{animation:flip .5s ease forwards}
+  .tile.correct,.tile.present,.tile.absent{color:#fff;border-color:transparent}
+  .tile.correct{background:var(--green)}.tile.present{background:var(--yellow)}.tile.absent{background:var(--gray)}
+  .row.win .tile{animation:bounce .5s}
+  @keyframes pop{50%{transform:scale(1.1)}}
+  @keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+  @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  @keyframes bounce{40%{transform:translateY(-20px)}}
+  #keyboard{width:100%;max-width:500px;margin-top:14px;user-select:none}
+  .krow{display:flex;gap:6px;margin-bottom:8px;justify-content:center}
+  .key{flex:1;height:56px;border:0;border-radius:4px;background:var(--key);color:var(--text);font-weight:700;font-size:.95rem;cursor:pointer;text-transform:uppercase;padding:0}
+  body:not(.light) .key{color:#fff}
+  .key.wide{flex:1.5;font-size:.75rem}
+  .key.correct{background:var(--green);color:#fff}.key.present{background:var(--yellow);color:#fff}.key.absent{background:#2a2a2c;color:#888}
+  body.light .key.absent{background:var(--gray);color:#fff}
+  .spacer{flex:.5}
+  .dist{margin:8px 0}
+  .dist .bar{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:.85rem}
+  .dist .bar span:last-child{background:var(--gray);color:#fff;padding:1px 6px;text-align:right;min-width:20px}
+  .dist .bar.hl span:last-child{background:var(--green)}
+  .end-actions{display:flex;gap:10px;justify-content:center;margin-top:14px}
+  .ex{display:flex;gap:4px;margin:6px 0}.ex .tile{width:36px;height:36px;font-size:1.2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="side"><a class="icon-btn" href="index.html" title="All games">⌂</a><button class="icon-btn" onclick="openModal('help')" title="How to play">?</button></div>
+  <h1>WORDLE</h1>
+  <div class="side"><button class="icon-btn" onclick="showStats()" title="Statistics">📊</button><button class="icon-btn" onclick="toggleTheme()" title="Light/dark">◐</button></div>
+</header>
+<main>
+  <div class="modes"><button id="mDaily" onclick="setMode('daily')">Daily</button><button id="mPractice" onclick="setMode('practice')">Practice</button></div>
+  <div id="board"></div>
+  <div id="keyboard"></div>
+</main>
+
+<div class="modal-bg" id="help"><div class="modal">
+  <button class="close">×</button>
+  <h2>How to play</h2>
+  <p>Guess the word in 6 tries. Each guess must be a real 5-letter word. Press Enter to submit.</p>
+  <p>The tile colours show how close you were:</p>
+  <div class="ex"><div class="tile correct">W</div><div class="tile">E</div><div class="tile">A</div><div class="tile">R</div><div class="tile">Y</div></div>
+  <p class="muted"><b>W</b> is in the word and in the right spot.</p>
+  <div class="ex"><div class="tile">P</div><div class="tile present">I</div><div class="tile">L</div><div class="tile">L</div><div class="tile">S</div></div>
+  <p class="muted"><b>I</b> is in the word but in the wrong spot.</p>
+  <div class="ex"><div class="tile">V</div><div class="tile">A</div><div class="tile">G</div><div class="tile absent">U</div><div class="tile">E</div></div>
+  <p class="muted"><b>U</b> is not in the word.</p>
+  <p><b>Daily</b> gives everyone the same word each day. <b>Practice</b> gives unlimited random words.</p>
+</div></div>
+
+<div class="modal-bg" id="stats"><div class="modal">
+  <button class="close">×</button>
+  <div id="endMsg"></div>
+  <h2 id="statsTitle">Statistics</h2>
+  <div class="stats" id="statNums"></div>
+  <h3>Guess distribution</h3>
+  <div class="dist" id="dist"></div>
+  <div class="end-actions" id="endActions"></div>
+</div></div>
+
+<script src="js/common.js"></script>
+<script src="js/wordle-words.js"></script>
+<script>
+// Daily word: fixed shuffled order of ANSWERS, so the sequence is the same for everyone
+function seededOrder(arr,seed){
+  const a=arr.slice();let s=seed;
+  const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+const DAILY_ORDER=seededOrder(ANSWERS,20260101);
+const dayNum=todayIndex();
+const dailyWord=DAILY_ORDER[((dayNum%DAILY_ORDER.length)+DAILY_ORDER.length)%DAILY_ORDER.length];
+
+let mode=load('wordle-mode','daily');
+let state; // {answer, guesses:[], status:'playing'|'won'|'lost', day}
+let current='';
+let busy=false;
+
+function freshState(){
+  if(mode==='daily') return {answer:dailyWord,guesses:[],status:'playing',day:dayNum};
+  return {answer:ANSWERS[Math.floor(Math.random()*ANSWERS.length)],guesses:[],status:'playing'};
+}
+function loadState(){
+  const s=load('wordle-state-'+mode,null);
+  if(!s || (mode==='daily' && s.day!==dayNum)) return freshState();
+  return s;
+}
+function saveState(){save('wordle-state-'+mode,state);}
+
+function score(guess,answer){
+  const res=Array(5).fill('absent'),counts={};
+  for(let i=0;i<5;i++){ if(guess[i]===answer[i]) res[i]='correct'; else counts[answer[i]]=(counts[answer[i]]||0)+1; }
+  for(let i=0;i<5;i++){ if(res[i]!=='correct' && counts[guess[i]]>0){res[i]='present';counts[guess[i]]--;} }
+  return res;
+}
+
+// ----- rendering -----
+const board=document.getElementById('board');
+function buildBoard(){
+  board.innerHTML='';
+  for(let r=0;r<6;r++){
+    const row=document.createElement('div');row.className='row';
+    for(let c=0;c<5;c++){const t=document.createElement('div');t.className='tile';row.appendChild(t);}
+    board.appendChild(row);
+  }
+}
+function renderBoard(){
+  const rows=board.children;
+  for(let r=0;r<6;r++){
+    const g=state.guesses[r];
+    const res=g?score(g,state.answer):null;
+    for(let c=0;c<5;c++){
+      const t=rows[r].children[c];
+      t.className='tile';
+      if(g){t.textContent=g[c];t.classList.add(res[c]);}
+      else if(r===state.guesses.length){t.textContent=current[c]||'';if(current[c])t.classList.add('filled');}
+      else t.textContent='';
+    }
+  }
+}
+const KEYS=['qwertyuiop','asdfghjkl','+zxcvbnm-'];
+function buildKeyboard(){
+  const kb=document.getElementById('keyboard');kb.innerHTML='';
+  KEYS.forEach((r,i)=>{
+    const row=document.createElement('div');row.className='krow';
+    if(i===1){const s=document.createElement('div');s.className='spacer';row.appendChild(s);}
+    for(const ch of r){
+      const b=document.createElement('button');b.className='key';
+      if(ch==='+'){b.textContent='Enter';b.classList.add('wide');b.dataset.k='Enter';}
+      else if(ch==='-'){b.textContent='⌫';b.classList.add('wide');b.dataset.k='Backspace';}
+      else{b.textContent=ch;b.dataset.k=ch;}
+      b.onclick=()=>{handleKey(b.dataset.k);b.blur();};
+      row.appendChild(b);
+    }
+    if(i===1){const s=document.createElement('div');s.className='spacer';row.appendChild(s);}
+    kb.appendChild(row);
+  });
+}
+function renderKeyboard(){
+  const best={},rank={absent:1,present:2,correct:3};
+  state.guesses.forEach(g=>{score(g,state.answer).forEach((r,i)=>{if(!best[g[i]]||rank[r]>rank[best[g[i]]])best[g[i]]=r;});});
+  document.querySelectorAll('.key').forEach(k=>{
+    k.classList.remove('correct','present','absent');
+    if(best[k.dataset.k])k.classList.add(best[k.dataset.k]);
+  });
+}
+function render(){renderBoard();renderKeyboard();}
+
+// ----- input -----
+function handleKey(k){
+  if(busy||state.status!=='playing')return;
+  if(k==='Enter')return submit();
+  if(k==='Backspace'){current=current.slice(0,-1);return renderBoard();}
+  if(/^[a-z]$/.test(k)&&current.length<5){current+=k;renderBoard();}
+}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(document.querySelector('.modal-bg.open'))return;
+  if(e.key==='Enter'||e.key==='Backspace')e.preventDefault();
+  handleKey(e.key.length===1?e.key.toLowerCase():e.key);
+});
+
+function shakeRow(){
+  const row=board.children[state.guesses.length];
+  row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake');
+}
+function submit(){
+  if(current.length<5){shakeRow();return toast('Not enough letters');}
+  if(!ALLOWED.has(current)){shakeRow();return toast('Not in word list');}
+  const r=state.guesses.length;
+  state.guesses.push(current);current='';
+  const won=state.guesses[r]===state.answer;
+  if(won)state.status='won';else if(state.guesses.length===6)state.status='lost';
+  saveState();
+  // flip animation
+  busy=true;
+  const tiles=board.children[r].children,res=score(state.guesses[r],state.answer);
+  for(let c=0;c<5;c++){
+    setTimeout(()=>{tiles[c].classList.add('flip');setTimeout(()=>{tiles[c].className='tile flip '+res[c];},250);},c*250);
+  }
+  setTimeout(()=>{
+    busy=false;renderKeyboard();
+    if(state.status!=='playing')finish(r);
+  },5*250+300);
+}
+function finish(r){
+  recordStats();
+  if(state.status==='won'){
+    board.children[r].classList.add('win');
+    toast(['Genius!','Magnificent!','Impressive!','Splendid!','Great!','Phew!'][r],1800);
+  } else toast(state.answer.toUpperCase(),2500);
+  setTimeout(showStats,1800);
+}
+
+// ----- stats -----
+function statsKey(){return 'wordle-stats-'+mode;}
+function recordStats(){
+  const s=load(statsKey(),{played:0,wins:0,streak:0,maxStreak:0,dist:[0,0,0,0,0,0],lastDay:null});
+  if(mode==='daily'){ if(s.lastDay===dayNum)return; if(s.lastDay!==dayNum-1)s.streak=0; s.lastDay=dayNum; }
+  s.played++;
+  if(state.status==='won'){s.wins++;s.streak++;s.maxStreak=Math.max(s.maxStreak,s.streak);s.dist[state.guesses.length-1]++;}
+  else s.streak=0;
+  save(statsKey(),s);
+}
+function showStats(){
+  const s=load(statsKey(),{played:0,wins:0,streak:0,maxStreak:0,dist:[0,0,0,0,0,0]});
+  if(mode==='daily' && s.lastDay!=null && s.lastDay<dayNum-1) s.streak=0;
+  document.getElementById('statsTitle').textContent=(mode==='daily'?'Daily':'Practice')+' statistics';
+  document.getElementById('statNums').innerHTML=
+    `<div><b>${s.played}</b><span>Played</span></div><div><b>${s.played?Math.round(100*s.wins/s.played):0}</b><span>Win %</span></div><div><b>${s.streak}</b><span>Streak</span></div><div><b>${s.maxStreak}</b><span>Max streak</span></div>`;
+  const max=Math.max(1,...s.dist);
+  document.getElementById('dist').innerHTML=s.dist.map((n,i)=>
+    `<div class="bar ${state.status==='won'&&state.guesses.length===i+1?'hl':''}"><span>${i+1}</span><span style="width:${Math.max(7,100*n/max)}%">${n}</span></div>`).join('');
+  const end=document.getElementById('endMsg'),acts=document.getElementById('endActions');
+  end.innerHTML='';acts.innerHTML='';
+  if(state.status!=='playing'){
+    end.innerHTML=`<h2>${state.status==='won'?'You got it! 🎉':'The word was'} <span style="color:var(--accent)">${state.answer.toUpperCase()}</span></h2>
+      <p class="word-def"><a href="https://www.merriam-webster.com/dictionary/${state.answer}" target="_blank" rel="noopener">Look up the meaning ↗</a></p>`;
+    const share=document.createElement('button');share.className='btn secondary';share.textContent='Share';share.onclick=shareResult;acts.appendChild(share);
+    if(mode==='practice'){const n=document.createElement('button');n.className='btn';n.textContent='New word';n.onclick=()=>{closeModal('stats');newPractice();};acts.appendChild(n);}
+    else{const p=document.createElement('button');p.className='btn';p.textContent='Play practice';p.onclick=()=>{closeModal('stats');setMode('practice');};acts.appendChild(p);}
+  }
+  openModal('stats');
+}
+function shareResult(){
+  const em={correct:'🟩',present:'🟨',absent:'⬛'};
+  const head=mode==='daily'?`Wordle #${dayNum+1}`:'Wordle practice';
+  const txt=`${head} ${state.status==='won'?state.guesses.length:'X'}/6\n\n`+state.guesses.map(g=>score(g,state.answer).map(r=>em[r]).join('')).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>toast('Copied to clipboard'),()=>toast('Could not copy'));
+}
+
+// ----- modes -----
+function newPractice(){state=freshState();current='';saveState();buildBoard();render();}
+function setMode(m){
+  mode=m;save('wordle-mode',m);
+  document.getElementById('mDaily').classList.toggle('on',m==='daily');
+  document.getElementById('mPractice').classList.toggle('on',m==='practice');
+  state=loadState();current='';
+  if(m==='practice'&&state.status!=='playing')state=freshState();
+  saveState();buildBoard();render();
+}
+
+buildKeyboard();
+setMode(mode);
+if(!load('wordle-seen-help',false)){openModal('help');save('wordle-seen-help',true);}
+</script>
+</body>
+</html>

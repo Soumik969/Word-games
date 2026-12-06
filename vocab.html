@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocab Quiz · Word Games</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .top{display:flex;justify-content:space-between;width:100%;margin-bottom:8px;font-weight:600}
+  .bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:18px}
+  .bar div{height:100%;background:var(--accent);transition:width .3s}
+  .q small{display:block;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+  .q .w{font-size:2rem;font-weight:800}
+  .q .m{font-size:1.15rem;line-height:1.4}
+  .opts{display:grid;gap:10px;margin-top:18px}
+  .opt{text-align:left;background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:10px;padding:12px 14px;font-size:1rem;cursor:pointer;line-height:1.35}
+  .opt:hover:not(:disabled){border-color:var(--key)}
+  .opt.right{border-color:var(--green);background:rgba(83,141,78,.2)}
+  .opt.wrong{border-color:var(--red);background:rgba(201,72,62,.2)}
+  .opt:disabled{cursor:default}
+  .opt kbd{color:var(--muted);font-size:.8rem;margin-right:8px}
+  .result{text-align:center}
+  .result .big{font-size:3rem;font-weight:800;color:var(--accent)}
+  .missed{text-align:left;margin-top:12px}
+  .missed div{padding:6px 0;border-bottom:1px solid var(--border)}
+</style>
+</head>
+<body>
+<header>
+  <div class="side"><a class="icon-btn" href="index.html" title="All games">⌂</a></div>
+  <h1>VOCAB QUIZ</h1>
+  <div class="side"><button class="icon-btn" onclick="toggleTheme()" title="Light/dark">◐</button></div>
+</header>
+<main>
+  <div class="card" id="game">
+    <div class="top"><span id="prog"></span><span>✓ <span id="score">0</span></span></div>
+    <div class="bar"><div id="barFill"></div></div>
+    <div class="q" id="q"></div>
+    <div class="opts" id="opts"></div>
+    <div class="word-def" id="after"></div>
+  </div>
+  <div class="card result" id="result" style="display:none"></div>
+  <p class="muted" style="font-size:.85rem;text-align:center;margin-top:14px">Keys 1–4 to answer, Enter for the next question.</p>
+</main>
+<script src="js/common.js"></script>
+<script src="js/vocab.js"></script>
+<script>
+const ROUND=10;
+let qs,idx,score,missed,answered;
+function start(){
+  qs=shuffle(VOCAB).slice(0,ROUND).map(v=>({v,type:Math.random()<.5?'meaning':'word'}));
+  idx=0;score=0;missed=[];
+  document.getElementById('game').style.display='';document.getElementById('result').style.display='none';
+  show();
+}
+function show(){
+  if(idx>=ROUND)return showResult();
+  answered=false;
+  const {v,type}=qs[idx];
+  document.getElementById('prog').textContent=`Question ${idx+1} / ${ROUND}`;
+  document.getElementById('score').textContent=score;
+  document.getElementById('barFill').style.width=(100*idx/ROUND)+'%';
+  document.getElementById('after').innerHTML='';
+  // pick 3 distractors, preferring the same part of speech
+  const same=shuffle(VOCAB.filter(x=>x!==v&&x[1]===v[1])),other=shuffle(VOCAB.filter(x=>x!==v&&x[1]!==v[1]));
+  const opts=shuffle([v,...same.concat(other).slice(0,3)]);
+  const q=document.getElementById('q');
+  if(type==='meaning') q.innerHTML=`<small>What does this word mean?</small><div class="w">${v[0]}</div><span class="muted">${v[1]}</span>`;
+  else q.innerHTML=`<small>Which word means…</small><div class="m">${v[2]}</div>`;
+  const box=document.getElementById('opts');box.innerHTML='';
+  opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt';
+    b.innerHTML=`<kbd>${i+1}</kbd>`+(type==='meaning'?o[2]:`<b>${o[0]}</b>`);
+    b.onclick=()=>choose(b,o===v);b.dataset.ok=o===v?'1':'';
+    box.appendChild(b);
+  });
+}
+function choose(btn,ok){
+  if(answered)return;answered=true;
+  const v=qs[idx].v;
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.ok)b.classList.add('right');});
+  if(ok){score++;toast('Correct!');}else{btn.classList.add('wrong');missed.push(v);}
+  document.getElementById('score').textContent=score;
+  document.getElementById('after').innerHTML=`<b>${v[0]}</b> <span class="muted">(${v[1]})</span> — ${v[2]}<br><i>“${v[3]}”</i><br><br><button class="btn" onclick="idx++;show()">${idx+1<ROUND?'Next →':'See results'}</button>`;
+}
+function showResult(){
+  document.getElementById('game').style.display='none';
+  const r=document.getElementById('result');r.style.display='';
+  const best=Math.max(load('vocab-best',0),score);save('vocab-best',best);
+  const learned=load('vocab-learned',[]);
+  qs.forEach(q=>{if(!missed.includes(q.v)&&!learned.includes(q.v[0]))learned.push(q.v[0]);});
+  save('vocab-learned',learned);
+  r.innerHTML=`<h2>Quiz complete</h2><div class="big">${score}/${ROUND}</div><p class="muted">best ${best}/${ROUND} · ${learned.length} of ${VOCAB.length} words answered correctly so far</p>`+
+    (missed.length?`<div class="missed"><h3>Words to review</h3>${missed.map(w=>`<div><b>${w[0]}</b> <span class="muted">(${w[1]})</span> — ${w[2]}<br><i class="muted">${w[3]}</i></div>`).join('')}</div>`:'<p>Perfect score! 🎉</p>')+
+    `<br><button class="btn" onclick="start()">Play again</button>`;
+}
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('game').style.display==='none'){if(e.key==='Enter')start();return;}
+  if(/^[1-4]$/.test(e.key)&&!answered){const b=document.querySelectorAll('.opt')[+e.key-1];b&&b.click();}
+  else if(e.key==='Enter'&&answered){e.preventDefault();idx++;show();}
+});
+start();
+</script>
+</body>
+</html>
