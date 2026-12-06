@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speaking · The Reference Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .cat-desc{font:italic 1.02rem var(--serif);color:var(--muted);text-align:center;margin:-4px 0 14px}
+  .plain{font:400 1rem var(--serif);color:var(--muted)}
+  .plain s{text-decoration-thickness:1.5px}
+  .better{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .better button{border:1.5px solid var(--ink);background:none;color:var(--ink);font:700 1.1rem var(--serif);padding:3px 10px;cursor:pointer;border-radius:2px}
+  .better button:hover{background:var(--ink);color:var(--paper)}
+  .ex-row{display:flex;align-items:flex-start;gap:8px}
+  .ex-row .ex{flex:1}
+  .ex-row .ibtn{width:28px;height:28px;flex:none}
+  .potd{border:2px solid var(--ink);padding:14px 16px;margin-bottom:20px;position:relative}
+  .potd::after{content:"";position:absolute;inset:5px;border:1px solid var(--ink);pointer-events:none}
+  .potd .t{font:900 1.5rem var(--serif);margin:6px 0 2px}
+  .opts{display:grid;border-bottom:1px solid var(--line);margin-top:16px}
+  .opt{text-align:left;background:transparent;border:0;border-top:1px solid var(--line);color:var(--ink);padding:13px 8px;font:400 1.08rem var(--serif);cursor:pointer}
+  .opt:hover:not(:disabled){background:var(--paper2)}
+  .opt.right{background:rgba(78,123,71,.18);box-shadow:inset 4px 0 0 var(--green)}
+  .opt.wrong{background:rgba(176,64,44,.14);box-shadow:inset 4px 0 0 var(--red);text-decoration:line-through}
+  .q small{display:block;color:var(--accent);font:600 .7rem var(--sans);text-transform:uppercase;letter-spacing:.16em;margin-bottom:8px}
+  .q .w{font:900 2rem/1.1 var(--serif)}
+  .top{display:flex;justify-content:space-between;font:500 .75rem var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+  .earned{border:1.5px dashed var(--ink);padding:8px;font:600 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase;margin:10px 0;text-align:center}
+</style>
+</head>
+<body>
+<header class="mast">
+  <a class="tbtn l" href="index.html">←<span class="back-txt"> Desk</span></a>
+  <h1>Speaking<small>The Reference Desk</small></h1>
+  <div class="r"><button class="tbtn" data-theme-btn onclick="toggleTheme()">Night</button></div>
+</header>
+<div class="ticker" id="ticker"></div>
+<div class="wrap">
+  <div class="potd" id="potd"></div>
+  <div class="tabs">
+    <button data-t="learn" onclick="tab('learn')">Learn</button>
+    <button data-t="practice" onclick="tab('practice')">Practice</button>
+  </div>
+  <section id="learn">
+    <div class="search"><input id="q" placeholder="Search phrases" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+    <div class="chips" id="cats"></div>
+    <p class="cat-desc" id="catDesc"></p>
+    <div class="count" id="shown"></div>
+    <div class="entry-list" id="list"></div>
+  </section>
+  <section id="practice"></section>
+  <p class="hint-line">Tap the speaker to hear it, then say it out loud yourself. Speaking it is what makes it stick.</p>
+</div>
+<script src="../js/common.js"></script>
+<script src="speaking-words.js"></script>
+<script>
+const TICK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg>';
+let cat=load('speak-cat',0),learned=load('speak-learned',[]);
+const ALL=SPEAK.flatMap((c,ci)=>c.items.map(it=>({ci,it})));
+const key=it=>it[0];
+function sayBtn(text){return `<button class="ibtn" title="Hear it" onclick='speak(${JSON.stringify(text).replace(/'/g,"&#39;")})'>${SPEAKER_SVG}</button>`;}
+
+function tab(t){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.getElementById('learn').style.display=t==='learn'?'':'none';
+  document.getElementById('practice').style.display=t==='practice'?'':'none';
+  if(t==='practice')startPractice();else render();
+}
+function itemHTML({ci,it}){
+  const isBetter=SPEAK[ci].name==='Say it better',done=learned.includes(key(it));
+  const head=isBetter
+    ?`<div class="head"><span class="plain">Instead of <s>${esc(it[0])}</s>, try</span><span class="acts"><button class="ibtn ${done?'on':''}" title="Mark as learned" onclick="toggleLearned(${JSON.stringify(key(it)).replace(/"/g,'&quot;')})">${TICK_SVG}</button></span></div>
+       <div class="better">${it[1].split(',').map(w=>`<button onclick='speak(${JSON.stringify(w.trim())})'>${esc(w.trim())}</button>`).join('')}</div>`
+    :`<div class="head"><span class="w">${esc(it[0])}</span><span class="acts">${sayBtn(it[0])}<button class="ibtn ${done?'on':''}" title="Mark as learned" onclick="toggleLearned(${JSON.stringify(key(it)).replace(/"/g,'&quot;')})">${TICK_SVG}</button></span></div>
+       <div class="def">${esc(it[1].charAt(0).toUpperCase()+it[1].slice(1))}</div>`;
+  return `<div class="entry">${head}<div class="ex-row"><div class="ex">“${esc(it[2])}”</div>${sayBtn(it[2])}</div></div>`;
+}
+function render(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  document.getElementById('cats').innerHTML=SPEAK.map((c,i)=>{
+    const n=c.items.filter(it=>learned.includes(key(it))).length;
+    return `<button class="chip ${i===cat&&!q?'on':''}" onclick="cat=${i};save('speak-cat',${i});document.getElementById('q').value='';render()">${c.name} <span style="opacity:.6">${n}/${c.items.length}</span></button>`;
+  }).join('');
+  let rows=q?ALL.filter(({it})=>it.join(' ').toLowerCase().includes(q)):ALL.filter(r=>r.ci===cat);
+  document.getElementById('catDesc').textContent=q?'':SPEAK[cat].desc+'.';
+  document.getElementById('shown').textContent=`${rows.length} item${rows.length===1?'':'s'}`;
+  document.getElementById('list').innerHTML=rows.length?rows.map(itemHTML).join(''):'<div class="empty">Nothing matches that search.</div>';
+}
+function toggleLearned(k){learned=learned.includes(k)?learned.filter(x=>x!==k):learned.concat(k);save('speak-learned',learned);render();}
+document.getElementById('q').addEventListener('input',render);
+
+const p=ALL[(todayIndex()*17)%ALL.length];
+document.getElementById('potd').innerHTML=`<div class="kicker">Phrase of the day · ${SPEAK[p.ci].name}</div>
+  <div class="t">${esc(SPEAK[p.ci].name==='Say it better'?p.it[1].split(',')[0]:p.it[0])}</div>
+  <div class="def" style="font:400 1rem var(--serif)">${esc(SPEAK[p.ci].name==='Say it better'?'Instead of “'+p.it[0]+'”':p.it[1])}</div>
+  <div class="ex-row" style="margin-top:4px"><div class="ex" style="font:italic .98rem var(--serif);color:var(--muted)">“${esc(p.it[2])}”</div>${sayBtn(p.it[2])}</div>`;
+
+const PN=10;let ps,pi,pscore,answered;
+function startPractice(){
+  const pool=shuffle(ALL.filter(({ci})=>['Say it better','Phrasal verbs','Idioms'].includes(SPEAK[ci].name)));
+  ps=pool.slice(0,PN);pi=0;pscore=0;showP();
+}
+function showP(){
+  const el=document.getElementById('practice');
+  if(pi>=PN){
+    const pts=pscore*5;addPoints(pts);
+    el.innerHTML=`<div style="text-align:center"><h2 style="font:900 2rem var(--serif);margin:0">Practice done</h2><div style="font:900 4rem var(--serif)">${pscore}/${PN}</div><div class="earned">+${pts} points earned</div><button class="btn" onclick="startPractice()">Go again</button></div>`;
+    return;
+  }
+  answered=false;
+  const {ci,it}=ps[pi],name=SPEAK[ci].name;
+  const same=shuffle(SPEAK[ci].items.filter(x=>x!==it)).slice(0,3);
+  let prompt,opts;
+  if(name==='Say it better'){
+    prompt=`<small>Which is a stronger way to say…</small><div class="w">${esc(it[0])}</div>`;
+    opts=shuffle([[true,it[1].split(',')[0].trim()],...same.map(x=>[false,x[1].split(',')[0].trim()])]);
+  }else{
+    prompt=`<small>What does this ${name==='Idioms'?'idiom':'phrasal verb'} mean?</small><div class="w">${esc(it[0])}</div>`;
+    opts=shuffle([[true,it[1]],...same.map(x=>[false,x[1]])]);
+  }
+  el.innerHTML=`<div class="top"><span>Question ${pi+1} / ${PN}</span><span>Score ${pscore}</span></div><div class="q">${prompt}</div>
+    <div class="opts">${opts.map(o=>`<button class="opt" data-ok="${o[0]?1:''}" onclick="pAnswer(this)">${esc(o[1])}</button>`).join('')}</div><div class="word-def" id="pAfter"></div>`;
+}
+function pAnswer(btn){
+  if(answered)return;answered=true;
+  const {it}=ps[pi],ok=!!btn.dataset.ok;
+  document.querySelectorAll('#practice .opt').forEach(b=>{b.disabled=true;if(b.dataset.ok)b.classList.add('right');});
+  if(ok)pscore++;else btn.classList.add('wrong');
+  document.getElementById('pAfter').innerHTML=`<div class="ex-row"><div><i>“${esc(it[2])}”</i></div>${sayBtn(it[2])}</div><br><button class="btn" onclick="pi++;showP()">${pi+1<PN?'Next →':'See results'}</button>`;
+}
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+tab('learn');
+</script>
+</body>
+</html>

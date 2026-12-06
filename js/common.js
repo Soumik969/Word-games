@@ -64,3 +64,14 @@ function renderTicker(){
     `<span><b>${w.points}</b> pts</span>`;
 }
 document.addEventListener('DOMContentLoaded',renderTicker);
+
+const SPEAKER_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+function speak(text){
+  if(!('speechSynthesis' in window))return toast('Your browser cannot read aloud');
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  const v=speechSynthesis.getVoices().find(v=>/en[-_](GB|US|IN)/i.test(v.lang));
+  if(v)u.voice=v;u.lang=v?v.lang:'en-US';u.rate=.92;
+  speechSynthesis.speak(u);
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}

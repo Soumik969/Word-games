@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dictionary · The Reference Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .result{border-top:3px solid var(--ink);padding-top:14px}
+  .r-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .r-head .w{font:900 2.6rem/1 var(--serif)}
+  .r-head .ph{font:400 1.1rem var(--serif);color:var(--muted)}
+  .r-head .acts{margin-left:auto;display:flex;gap:6px}
+  .badge{font:600 .62rem var(--sans);letter-spacing:.12em;text-transform:uppercase;border:1.5px solid var(--green);color:var(--green);padding:2px 7px}
+  .pos-h{font:600 .78rem var(--sans);letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding-bottom:4px;margin:22px 0 8px}
+  ol.defs{margin:0;padding-left:22px}
+  ol.defs li{font:400 1.06rem/1.5 var(--serif);margin:0 0 10px}
+  ol.defs li .ex{display:block;font-style:italic;color:var(--muted)}
+  .rel{font:500 .7rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:8px 0 2px}
+  .side-lists{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:26px}
+  .side-lists h3{font:600 .75rem var(--sans);letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding-bottom:4px;margin:0 0 8px}
+  .src{font:italic .85rem var(--serif);color:var(--muted);margin-top:18px}
+  .btn.saved{background:var(--green);border-color:var(--green)}
+  @media (max-width:520px){.side-lists{grid-template-columns:1fr}.r-head .w{font-size:2.1rem}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <a class="tbtn l" href="index.html">←<span class="back-txt"> Desk</span></a>
+  <h1>Dictionary<small>The Reference Desk</small></h1>
+  <div class="r"><button class="tbtn" data-theme-btn onclick="toggleTheme()">Night</button></div>
+</header>
+<div class="ticker" id="ticker"></div>
+<div class="wrap">
+  <form class="search" id="form" autocomplete="off">
+    <input id="q" placeholder="Look up any English word" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">
+    <button class="btn">Look up</button>
+  </form>
+  <div id="out"></div>
+  <div class="side-lists">
+    <div><h3>Saved words</h3><div id="saved"></div></div>
+    <div><h3>Recent searches</h3><div id="recent"></div></div>
+  </div>
+</div>
+<script src="../js/common.js"></script>
+<script src="gre-words.js"></script>
+<script>
+const out=document.getElementById('out');
+const GRE_SET=new Set(GRE.map(g=>g[0]));
+let saved=load('dict-saved',[]),recent=load('dict-recent',[]),current=null,audioUrl=null;
+
+function chipList(arr,empty){return arr.length?arr.map(w=>`<button class="syn" onclick="lookup('${esc(w)}')">${esc(w)}</button>`).join(''):`<span class="muted" style="font:italic .95rem var(--serif)">${empty}</span>`;}
+function renderLists(){
+  document.getElementById('saved').innerHTML=chipList(saved,'Save words you look up and they will appear here.');
+  document.getElementById('recent').innerHTML=chipList(recent,'Nothing yet.');
+}
+async function lookup(word){
+  word=(word||'').trim().toLowerCase();
+  if(!word)return;
+  document.getElementById('q').value=word;
+  history.replaceState(null,'','?w='+encodeURIComponent(word));
+  out.innerHTML='<div class="empty">Looking it up…</div>';
+  try{
+    const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word));
+    if(r.status===404){notFound(word);return;}
+    if(!r.ok)throw new Error(r.status);
+    show(word,await r.json());
+  }catch(e){
+    const local=GRE.find(g=>g[0]===word);
+    if(local){showLocal(local);return;}
+    out.innerHTML='<div class="empty">Could not reach the dictionary. Check your internet connection and try again.</div>';
+  }
+}
+function notFound(word){
+  const local=GRE.find(g=>g[0]===word);
+  if(local)return showLocal(local);
+  out.innerHTML=`<div class="empty">No entry for “${esc(word)}”. Check the spelling and try again.</div>`;
+}
+function addRecent(w){recent=[w,...recent.filter(x=>x!==w)].slice(0,12);save('dict-recent',recent);renderLists();}
+function headHTML(word,phon){
+  return `<div class="r-head"><span class="w">${esc(word)}</span>${phon?`<span class="ph">${esc(phon)}</span>`:''}
+    ${GRE_SET.has(word)?'<span class="badge">GRE word</span>':''}
+    <span class="acts"><button class="ibtn" title="Hear it" onclick="play()">${SPEAKER_SVG}</button>
+    <button class="btn ${saved.includes(word)?'saved':''}" id="saveBtn" onclick="toggleSave()">${saved.includes(word)?'Saved':'Save'}</button></span></div>`;
+}
+function show(word,data){
+  current=data[0].word||word;addRecent(current);
+  const phon=(data.find(e=>e.phonetic)||{}).phonetic||((data.flatMap(e=>e.phonetics||[]).find(p=>p.text)||{}).text);
+  audioUrl=(data.flatMap(e=>e.phonetics||[]).find(p=>p.audio)||{}).audio||null;
+  const byPos={};
+  data.forEach(e=>(e.meanings||[]).forEach(m=>{
+    const b=byPos[m.partOfSpeech]||(byPos[m.partOfSpeech]={defs:[],syn:new Set(),ant:new Set()});
+    m.definitions.forEach(d=>{b.defs.push(d);(d.synonyms||[]).forEach(s=>b.syn.add(s));(d.antonyms||[]).forEach(s=>b.ant.add(s));});
+    (m.synonyms||[]).forEach(s=>b.syn.add(s));(m.antonyms||[]).forEach(s=>b.ant.add(s));
+  }));
+  let html=`<div class="result">${headHTML(current,phon)}`;
+  for(const [pos,b] of Object.entries(byPos)){
+    html+=`<div class="pos-h">${esc(pos)}</div><ol class="defs">${b.defs.slice(0,6).map(d=>`<li>${esc(d.definition)}${d.example?`<span class="ex">“${esc(d.example)}”</span>`:''}</li>`).join('')}</ol>`;
+    if(b.syn.size)html+=`<div class="rel">Synonyms</div>${[...b.syn].slice(0,10).map(s=>`<button class="syn" onclick="lookup('${esc(s)}')">${esc(s)}</button>`).join('')}`;
+    if(b.ant.size)html+=`<div class="rel">Opposites</div>${[...b.ant].slice(0,8).map(s=>`<button class="syn" onclick="lookup('${esc(s)}')">${esc(s)}</button>`).join('')}`;
+  }
+  html+=`<div class="src">Definitions from the Free Dictionary API (Wiktionary).</div></div>`;
+  out.innerHTML=html;
+}
+function showLocal(g){
+  current=g[0];audioUrl=null;addRecent(current);
+  out.innerHTML=`<div class="result">${headHTML(g[0],'')}<div class="pos-h">${esc(g[1])}</div>
+    <ol class="defs"><li>${esc(g[2])}<span class="ex">“${esc(g[3])}”</span></li></ol>
+    <div class="rel">Synonyms</div>${g[4].map(s=>`<button class="syn" onclick="lookup('${esc(s)}')">${esc(s)}</button>`).join('')}
+    <div class="src">From the Gazette's GRE list (offline).</div></div>`;
+}
+function play(){
+  if(audioUrl){new Audio(audioUrl).play().catch(()=>speak(current));}
+  else speak(current);
+}
+function toggleSave(){
+  if(!current)return;
+  saved=saved.includes(current)?saved.filter(w=>w!==current):[current,...saved];
+  save('dict-saved',saved);renderLists();
+  const b=document.getElementById('saveBtn');b.textContent=saved.includes(current)?'Saved':'Save';b.classList.toggle('saved',saved.includes(current));
+}
+document.getElementById('form').onsubmit=e=>{e.preventDefault();lookup(document.getElementById('q').value);};
+renderLists();
+const start=new URLSearchParams(location.search).get('w');
+if(start)lookup(start);
+else out.innerHTML='<div class="empty">Type a word above. Try “serendipity”.</div>';
+</script>
+</body>
+</html>

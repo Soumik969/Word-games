@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Reference Desk · The Soumik Gazette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .intro{font:italic 1.15rem/1.5 var(--serif);color:var(--muted);text-align:center;margin:6px auto 22px;max-width:520px}
+  .desk{display:grid;gap:0;border-top:3px solid var(--ink)}
+  .desk a{display:grid;grid-template-columns:70px 1fr auto;gap:16px;align-items:center;padding:18px 4px;border-bottom:1px solid var(--line);text-decoration:none}
+  .desk a:hover h3{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+  .desk .num{font:900 2.6rem/1 var(--serif);text-align:center}
+  .desk h3{font:900 1.6rem/1.1 var(--serif);margin:2px 0 4px}
+  .desk p{margin:0;font:400 1rem/1.45 var(--serif);color:var(--muted)}
+  .desk .st{font:500 .7rem var(--sans);letter-spacing:.1em;text-transform:uppercase;margin-top:6px;color:var(--ink)}
+  .desk .go{font:600 .76rem var(--sans);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+  .wotd{border:2px solid var(--ink);padding:16px 18px;margin-top:26px;position:relative}
+  .wotd::after{content:"";position:absolute;inset:5px;border:1px solid var(--ink);pointer-events:none}
+  .wotd .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .wotd .w{font:900 2rem var(--serif)}
+  @media (max-width:520px){.desk a{grid-template-columns:44px 1fr}.desk .go{display:none}.desk .num{font-size:2rem}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <a class="tbtn l" href="../index.html">←<span class="back-txt"> Gazette</span></a>
+  <h1>The Reference Desk<small>Study section</small></h1>
+  <div class="r"><button class="tbtn" data-theme-btn onclick="toggleTheme()">Night</button></div>
+</header>
+<div class="ticker" id="ticker"></div>
+<div class="wrap">
+  <p class="intro">Words for the exam hall and words for the conversation after it.</p>
+  <div class="desk">
+    <a href="gre.html">
+      <div class="num">I</div>
+      <div><h3>GRE Words</h3><p>300 high-frequency GRE words with meanings, examples and synonyms. Browse, drill with flashcards and test yourself.</p><div class="st" id="stGre"></div></div>
+      <span class="go">Study →</span>
+    </a>
+    <a href="speaking.html">
+      <div class="num">II</div>
+      <div><h3>Speaking</h3><p>Stronger words, linking phrases, phrasal verbs, idioms and conversation phrases, each read aloud so you can copy the sound.</p><div class="st" id="stSpeak"></div></div>
+      <span class="go">Practise →</span>
+    </a>
+    <a href="dictionary.html">
+      <div class="num">III</div>
+      <div><h3>Dictionary</h3><p>Look up any English word: pronunciation, meanings, examples, synonyms and antonyms. Save the ones you want to remember.</p><div class="st" id="stDict"></div></div>
+      <span class="go">Look up →</span>
+    </a>
+  </div>
+
+  <div class="wotd">
+    <div class="kicker">GRE word of the day</div>
+    <div class="row"><span class="w" id="gw"></span><span class="muted" id="gp" style="font:italic 1rem var(--serif)"></span><button class="ibtn" id="gs" title="Hear it"></button></div>
+    <div style="font:400 1.05rem/1.45 var(--serif);margin:6px 0" id="gd"></div>
+    <div style="font:italic .98rem/1.45 var(--serif);color:var(--muted)" id="ge"></div>
+  </div>
+</div>
+<script src="../js/common.js"></script>
+<script src="gre-words.js"></script>
+<script src="speaking-words.js"></script>
+<script>
+const box=load('gre-box',{}),mastered=GRE.filter(g=>(box[g[0]]||0)>=2).length;
+document.getElementById('stGre').textContent=`${mastered} of ${GRE.length} mastered`;
+const learned=load('speak-learned',[]),totalSpeak=SPEAK.reduce((a,c)=>a+c.items.length,0);
+document.getElementById('stSpeak').textContent=`${learned.length} of ${totalSpeak} phrases learned`;
+const saved=load('dict-saved',[]);
+document.getElementById('stDict').textContent=saved.length?`${saved.length} saved word${saved.length>1?'s':''}`:'Nothing saved yet';
+const g=GRE[(todayIndex()*53)%GRE.length];
+document.getElementById('gw').textContent=g[0];
+document.getElementById('gp').textContent=g[1];
+document.getElementById('gd').textContent=g[2].charAt(0).toUpperCase()+g[2].slice(1)+'.';
+document.getElementById('ge').textContent=`“${g[3]}”`;
+const gs=document.getElementById('gs');gs.innerHTML=SPEAKER_SVG;gs.onclick=()=>speak(g[0]);
+</script>
+</body>
+</html>

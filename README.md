@@ -9,6 +9,11 @@ Free, ad-free word games to improve your English. It's plain HTML, CSS and JavaS
 
 All games share a points system: earn points by solving puzzles, spend them on hints, and rise through 10 ranks. Wordle also has 100 levels from easy to hard.
 
+## The Reference Desk (`/study/`)
+- **GRE Words**: 300 high-frequency GRE words with meanings, examples and synonyms. Browse them, drill with flashcards, or take a quiz.
+- **Speaking**: stronger everyday words, linking phrases, phrasal verbs, idioms and conversation phrases. Each one can be read aloud.
+- **Dictionary**: look up any word through the free [dictionaryapi.dev](https://dictionaryapi.dev) service, and save the words you want to keep.
+
 Progress and stats are saved in your browser's localStorage.
 
 ## Host it on GitHub Pages

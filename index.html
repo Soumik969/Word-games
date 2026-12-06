@@ -67,6 +67,13 @@
   .classifieds div{padding:12px 16px;font:400 .9rem/1.4 var(--serif);border-right:1px dashed var(--line)}
   .classifieds div:last-child{border-right:0}
   .classifieds b{display:block;font:800 .68rem var(--sans);letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+  .refdesk{display:flex;align-items:center;gap:20px;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);padding:18px 18px;text-decoration:none}
+  .refdesk h3{font:900 1.7rem/1.1 var(--serif);margin:6px 0}
+  .refdesk p{font:400 1rem/1.45 var(--serif);margin:0;color:var(--muted)}
+  .refdesk .go{font:600 .76rem var(--sans);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+  .refdesk .go::after{content:" →"}
+  .refdesk:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+  @media (max-width:760px){.refdesk{flex-direction:column;align-items:flex-start;gap:10px}}
   footer{text-align:center;font:italic .85rem var(--serif);color:var(--muted);padding:20px 16px 30px}
 
   @media (max-width:760px){
@@ -161,6 +168,13 @@
       <span class="go">Climb</span>
     </a>
   </div>
+
+  <div class="section">The Reference Desk</div>
+  <a class="refdesk" href="study/">
+    <div><span class="kicker">New section · Study</span><h3>GRE words, speaking and a full dictionary</h3>
+    <p>300 GRE words with flashcards and quizzes, phrases that make your spoken English sound natural, and a dictionary for any word you meet.</p></div>
+    <span class="go">Open the desk</span>
+  </a>
 
   <div class="classifieds">
     <div><b>Lost</b>One (1) vowel, last seen in a Wordle guess. Answers to “E”. Reward: bragging rights.</div>
