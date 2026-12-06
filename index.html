@@ -31,6 +31,8 @@
 
   .wotd{border:2px solid var(--ink);padding:14px 16px;align-self:start;position:relative;background-color:var(--paper);background-image:var(--bg-img);background-size:var(--bg-size);background-blend-mode:var(--bg-blend);background-position:71% 13%}
   .wotd::after{content:"";position:absolute;inset:5px;border:1px solid var(--ink);pointer-events:none}
+  .wotd.clipping{border:0;padding:24px 22px 22px}
+  .wotd.clipping::after{display:none}
   .side-col{display:flex;flex-direction:column;gap:18px;align-self:start}
   .rk-name{font:900 1.5rem/1.1 var(--serif);margin-top:8px}
   .rk-title{font:italic 1rem var(--serif);color:var(--muted);margin-bottom:10px}
@@ -112,16 +114,17 @@
       <h2 id="headline"></h2>
       <p class="deck" id="deck"></p>
       <ul class="todo" id="todo"></ul>
+      <div class="tear" data-seed="dict" aria-hidden="true"><div class="rim"></div><div class="under"><div class="dict" id="dictPage"></div></div></div>
     </article>
 
     <div class="side-col">
-    <aside class="wotd">
+    <div class="clip-wrap"><span class="tape"></span><aside class="wotd clipping" data-torn="6" data-seed="wotd">
       <div class="kicker">Word of the Day</div>
       <div class="w" id="wotdW"></div>
       <div class="pos" id="wotdP"></div>
       <div class="m" id="wotdM"></div>
       <div class="ex" id="wotdE"></div>
-    </aside>
+    </aside></div>
     <aside class="wotd rankcard">
       <div class="kicker">Press Card</div>
       <div class="rk-name" id="rkName"></div>
@@ -229,6 +232,8 @@ document.getElementById('wotdW').textContent=w[0];
 document.getElementById('wotdP').textContent=w[1]==='adj'?'adjective':w[1];
 document.getElementById('wotdM').textContent=w[2].charAt(0).toUpperCase()+w[2].slice(1)+'.';
 document.getElementById('wotdE').textContent=`“${w[3]}”`;
+const abc=VOCAB.slice().sort((a,b)=>a[0].localeCompare(b[0])),at=Math.max(0,Math.min(abc.length-46,abc.indexOf(w)-12)),pg=abc.slice(at,at+46);
+document.getElementById('dictPage').innerHTML=`<div class="gw"><span>${esc(pg[0][0])}</span><span>${esc(pg[pg.length-1][0])}</span></div>`+pg.map(v=>`<p><b>${esc(v[0])}</b> <i>${esc(v[1])}.</i> ${esc(v[2])}. <i>${esc(v[3])}</i></p>`).join('');
 
 const wl5=load('wordle-len',5),wsx=wl5===5?'':'-'+wl5;
 const ws=load('wordle-stats-daily'+wsx,null),wst=load('wordle-state-daily'+wsx,null);

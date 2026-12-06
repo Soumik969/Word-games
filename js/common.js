@@ -75,3 +75,29 @@ function speak(text){
   speechSynthesis.speak(u);
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function seeded(seed){let a=0;for(const c of String(seed))a=Math.imul(a^c.charCodeAt(0),2654435761);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function polyCss(pts){return 'polygon('+pts.map(([x,y])=>`${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')+')';}
+function tornRect(w,h,amp,seed){
+  const r=seeded(seed),pts=[];let off=amp/2;
+  const edge=(len,map)=>{for(let s=0;s<len;s+=2+r()*5){off=Math.max(0,Math.min(amp,off+(r()-.5)*amp*.9));if(r()<.05)off=amp*(.6+r()*.4);pts.push(map(s,off));}};
+  edge(w,(s,o)=>[s,o]);edge(h,(s,o)=>[w-o,s]);edge(w,(s,o)=>[w-s,h-o]);edge(h,(s,o)=>[o,h-s]);
+  return polyCss(pts);
+}
+function tornHole(w,h,seed){
+  const r=seeded(seed),ph=[0,1,2,3].map(()=>r()*6.28),hole=[],rim=[];
+  const rx=(w/2-12)/1.2,ry=(h/2-12)/1.2;
+  for(let a=0;a<6.283;a+=.035){
+    const f=1+.1*Math.sin(2*a+ph[0])+.06*Math.sin(5*a+ph[1])+.03*Math.sin(9*a+ph[2])+.012*Math.sin(23*a+ph[3])+(r()-.5)*.025;
+    const cx=Math.cos(a),cy=Math.sin(a),g=3+r()*7;
+    hole.push([w/2+cx*rx*f,h/2+cy*ry*f]);
+    rim.push([w/2+cx*(rx*f+g),h/2+cy*(ry*f+g)]);
+  }
+  return [polyCss(hole),polyCss(rim)];
+}
+function applyTorn(el){
+  const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;
+  if(el.classList.contains('tear')){const [hole,rim]=tornHole(w,h,el.dataset.seed||'tear');el.querySelector('.under').style.clipPath=hole;el.querySelector('.rim').style.clipPath=rim;}
+  else el.style.clipPath=tornRect(w,h,+el.dataset.torn||5,el.dataset.seed||'clip');
+}
+if('ResizeObserver' in window){const tornRO=new ResizeObserver(es=>es.forEach(e=>applyTorn(e.target)));document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('[data-torn],.tear').forEach(el=>tornRO.observe(el)));}

@@ -23,6 +23,8 @@
   .wotd{border:2px solid var(--ink);padding:16px 18px;margin-top:26px;position:relative}
   .wotd::after{content:"";position:absolute;inset:5px;border:1px solid var(--ink);pointer-events:none}
   .wotd .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .wotd.clipping{border:0;margin-top:0;padding:24px 24px 22px}
+  .wotd.clipping::after{display:none}
   .wotd .w{font:900 2rem var(--serif)}
   @media (max-width:520px){.desk a{grid-template-columns:44px 1fr}.desk .go{display:none}.desk .num{font-size:2rem}}
 </style>
@@ -54,12 +56,12 @@
     </a>
   </div>
 
-  <div class="wotd">
+  <div class="clip-wrap" style="margin-top:30px"><span class="tape"></span><div class="wotd clipping" data-torn="6" data-seed="gre-wotd">
     <div class="kicker">GRE word of the day</div>
     <div class="row"><span class="w" id="gw"></span><span class="muted" id="gp" style="font:italic 1rem var(--serif)"></span><button class="ibtn" id="gs" title="Hear it"></button></div>
     <div style="font:400 1.05rem/1.45 var(--serif);margin:6px 0" id="gd"></div>
     <div style="font:italic .98rem/1.45 var(--serif);color:var(--muted)" id="ge"></div>
-  </div>
+  </div></div>
 </div>
 <script src="../js/common.js"></script>
 <script src="gre-words.js"></script>
