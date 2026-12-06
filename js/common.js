@@ -1,10 +1,17 @@
 // Shared helpers: theme, toast, modals, storage
+const PLAYER_NAME='Soumik'; // change this to change the name shown on the site
+
 (function(){
-  if(localStorage.getItem('wg-theme')==='light') document.body.classList.add('light');
+  if(localStorage.getItem('wg-night')==='1') document.body.classList.add('night');
+  document.addEventListener('DOMContentLoaded',syncThemeLabel);
 })();
+function syncThemeLabel(){
+  document.querySelectorAll('[data-theme-btn]').forEach(b=>b.textContent=document.body.classList.contains('night')?'Day':'Night');
+}
 function toggleTheme(){
-  document.body.classList.toggle('light');
-  localStorage.setItem('wg-theme',document.body.classList.contains('light')?'light':'dark');
+  document.body.classList.toggle('night');
+  localStorage.setItem('wg-night',document.body.classList.contains('night')?'1':'0');
+  syncThemeLabel();
 }
 function toast(msg,ms=1500){
   let t=document.querySelector('.toast');

@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Wordle · Word Games</title>
+<title>Wordle · The Soumik Gazette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
   main{justify-content:space-between;padding-top:8px}
-  .modes{display:flex;gap:6px;margin-bottom:10px}
-  .modes button{background:none;border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:20px;cursor:pointer;font-weight:600}
-  .modes button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .modes{display:flex;gap:18px;margin-bottom:14px}
+  .modes button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:4px 2px;cursor:pointer;font:700 .75rem var(--sans);letter-spacing:.14em;text-transform:uppercase}
+  .modes button.on{color:var(--ink);border-bottom-color:var(--ink)}
   #board{display:grid;grid-template-rows:repeat(6,1fr);gap:5px;width:min(330px,85vw);aspect-ratio:5/6}
   .row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
   .row.shake{animation:shake .4s}
-  .tile{border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;text-transform:uppercase;user-select:none}
-  .tile.filled{border-color:var(--key);animation:pop .1s}
+  .tile{border:2px solid var(--tile);color:var(--ink);font-family:var(--sans);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;text-transform:uppercase;user-select:none}
+  .tile.filled{border-color:var(--ink);animation:pop .1s}
   .tile.flip{animation:flip .5s ease forwards}
   .tile.correct,.tile.present,.tile.absent{color:#fff;border-color:transparent}
   .tile.correct{background:var(--green)}.tile.present{background:var(--yellow)}.tile.absent{background:var(--gray)}
@@ -25,25 +27,25 @@
   @keyframes bounce{40%{transform:translateY(-20px)}}
   #keyboard{width:100%;max-width:500px;margin-top:14px;user-select:none}
   .krow{display:flex;gap:6px;margin-bottom:8px;justify-content:center}
-  .key{flex:1;height:56px;border:0;border-radius:4px;background:var(--key);color:var(--text);font-weight:700;font-size:.95rem;cursor:pointer;text-transform:uppercase;padding:0}
-  body:not(.light) .key{color:#fff}
+  .key{flex:1;height:56px;border:0;border-radius:3px;background:var(--key);color:var(--ink);font:700 1rem var(--sans);cursor:pointer;text-transform:uppercase;padding:0}
   .key.wide{flex:1.5;font-size:.75rem}
-  .key.correct{background:var(--green);color:#fff}.key.present{background:var(--yellow);color:#fff}.key.absent{background:#2a2a2c;color:#888}
-  body.light .key.absent{background:var(--gray);color:#fff}
+  .key.correct{background:var(--green);color:#fff}.key.present{background:var(--yellow);color:#fff}.key.absent{background:var(--gray);color:var(--paper);opacity:.75}
   .spacer{flex:.5}
   .dist{margin:8px 0}
   .dist .bar{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:.85rem}
-  .dist .bar span:last-child{background:var(--gray);color:#fff;padding:1px 6px;text-align:right;min-width:20px}
+  .dist .bar span:last-child{background:var(--gray);color:#fff;font-weight:700;padding:1px 6px;text-align:right;min-width:20px}
   .dist .bar.hl span:last-child{background:var(--green)}
   .end-actions{display:flex;gap:10px;justify-content:center;margin-top:14px}
   .ex{display:flex;gap:4px;margin:6px 0}.ex .tile{width:36px;height:36px;font-size:1.2rem}
+  #endMsg h2 span{color:var(--green)}
+  .dist .bar span:first-child{width:12px;font-weight:700}
 </style>
 </head>
 <body>
-<header>
-  <div class="side"><a class="icon-btn" href="index.html" title="All games">⌂</a><button class="icon-btn" onclick="openModal('help')" title="How to play">?</button></div>
-  <h1>WORDLE</h1>
-  <div class="side"><button class="icon-btn" onclick="showStats()" title="Statistics">📊</button><button class="icon-btn" onclick="toggleTheme()" title="Light/dark">◐</button></div>
+<header class="mast">
+  <a class="tbtn l" href="index.html">← Gazette</a>
+  <h1>Wordle<small id="sub">Puzzle No. 1</small></h1>
+  <div class="r"><button class="tbtn" onclick="openModal('help')">Help</button><button class="tbtn" onclick="showStats()">Stats</button><button class="tbtn" data-theme-btn onclick="toggleTheme()">Night</button></div>
 </header>
 <main>
   <div class="modes"><button id="mDaily" onclick="setMode('daily')">Daily</button><button id="mPractice" onclick="setMode('practice')">Practice</button></div>
@@ -232,7 +234,7 @@ function showStats(){
   const end=document.getElementById('endMsg'),acts=document.getElementById('endActions');
   end.innerHTML='';acts.innerHTML='';
   if(state.status!=='playing'){
-    end.innerHTML=`<h2>${state.status==='won'?'You got it! 🎉':'The word was'} <span style="color:var(--accent)">${state.answer.toUpperCase()}</span></h2>
+    end.innerHTML=`<h2>${state.status==='won'?'You got it! 🎉':'The word was'} <span>${state.answer.toUpperCase()}</span></h2>
       <p class="word-def"><a href="https://www.merriam-webster.com/dictionary/${state.answer}" target="_blank" rel="noopener">Look up the meaning ↗</a></p>`;
     const share=document.createElement('button');share.className='btn secondary';share.textContent='Share';share.onclick=shareResult;acts.appendChild(share);
     if(mode==='practice'){const n=document.createElement('button');n.className='btn';n.textContent='New word';n.onclick=()=>{closeModal('stats');newPractice();};acts.appendChild(n);}

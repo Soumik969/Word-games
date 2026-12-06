@@ -3,43 +3,203 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Word Games</title>
+<title>The Soumik Gazette · Word Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-  .grid{display:grid;gap:14px;width:100%}
-  .game{display:flex;gap:14px;align-items:center;text-decoration:none;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;transition:transform .1s}
-  .game:hover{transform:translateY(-2px);border-color:var(--accent)}
-  .game .ic{font-size:2rem;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--bg);flex-shrink:0}
-  .game h3{margin:0 0 4px}
-  .game p{margin:0;color:var(--muted);font-size:.9rem}
-  .intro{text-align:center;margin:6px 0 20px}
-  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:16px}
+  .paper{max-width:980px;width:100%;margin:0 auto;padding:14px 22px 30px}
+  .strip{display:flex;justify-content:space-between;gap:10px;font:600 .68rem var(--sans);letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding-bottom:6px;flex-wrap:wrap}
+  .strip button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .title{font-family:var(--serif);font-weight:900;font-size:clamp(2.6rem,9vw,5.6rem);text-align:center;letter-spacing:-.025em;line-height:.95;margin:18px 0 8px}
+  .title em{font-weight:400}
+  .motto{text-align:center;border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:6px 0;font:italic 400 1rem var(--serif)}
+  .motto span{font:600 .66rem var(--sans);letter-spacing:.14em;text-transform:uppercase;margin:0 10px;font-style:normal;color:var(--muted)}
+
+  .front{display:grid;grid-template-columns:1fr 290px;gap:28px;margin-top:22px}
+  .lead h2{font-family:var(--serif);font-weight:900;font-size:clamp(1.8rem,4.4vw,2.9rem);line-height:1.04;letter-spacing:-.015em;margin:6px 0 12px;cursor:pointer}
+  .lead h2:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+  .lead .deck{font:italic 400 1.18rem/1.45 var(--serif);color:var(--muted);margin:0 0 12px}
+  .byline{font:700 .68rem var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .body-cols{columns:2 220px;column-gap:24px;column-rule:1px solid var(--line);margin-top:14px;font:400 1.02rem/1.55 var(--serif);text-align:justify;hyphens:auto}
+  .body-cols p{margin:0 0 10px}
+  .body-cols p:first-child::first-letter{float:left;font:900 3.6rem/.8 var(--serif);padding:6px 8px 0 0}
+
+  .wotd{border:2px solid var(--ink);padding:14px 16px;align-self:start;position:relative;background:var(--paper)}
+  .wotd::after{content:"";position:absolute;inset:5px;border:1px solid var(--ink);pointer-events:none}
+  .wotd .w{font:900 2.2rem/1 var(--serif);margin:10px 0 2px;word-break:break-word}
+  .wotd .pos{font:italic 400 .95rem var(--serif);color:var(--muted)}
+  .wotd .m{font:400 1.02rem/1.45 var(--serif);margin:10px 0}
+  .wotd .ex{font:italic 400 .95rem/1.45 var(--serif);color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+
+  .section{display:flex;align-items:center;gap:14px;margin:34px 0 16px;font:800 .78rem var(--sans);letter-spacing:.22em;text-transform:uppercase}
+  .section::before,.section::after{content:"";flex:1;border-top:1px solid var(--ink)}
+
+  .games{display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--ink)}
+  .game{padding:16px 18px 18px;text-decoration:none;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+  .game:last-child{border-right:0}
+  .game .art{height:92px;display:flex;align-items:center;justify-content:center;margin:12px 0 6px}
+  .game h3{font:900 1.75rem/1.05 var(--serif);margin:4px 0 6px}
+  .game p{font:400 .98rem/1.45 var(--serif);margin:0 0 12px;flex:1}
+  .game .st{font:600 .7rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-bottom:12px}
+  .game .go{font:800 .76rem var(--sans);letter-spacing:.14em;text-transform:uppercase}
+  .game .go::after{content:" →";transition:margin .15s}
+  .game:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .game:hover .go::after{margin-left:6px}
+
+  .mini{display:flex;gap:4px}
+  .mini b{width:30px;height:30px;display:flex;align-items:center;justify-content:center;font:800 1rem var(--sans);color:#fff}
+  .mini b.g{background:var(--green)}.mini b.y{background:var(--yellow)}.mini b.x{background:var(--gray)}
+  .jumble{position:relative;width:170px;height:80px}
+  .jumble b{position:absolute;font:900 2rem var(--serif);width:38px;height:42px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);background:var(--paper)}
+  .entry{font-family:var(--serif);text-align:left;border-left:3px solid var(--ink);padding-left:10px;max-width:190px}
+  .entry b{font-size:1.5rem;font-weight:900}.entry i{color:var(--muted)}
+  .entry div{font-size:.85rem;line-height:1.35}
+
+  .classifieds{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:34px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+  .classifieds div{padding:12px 16px;font:400 .9rem/1.4 var(--serif);border-right:1px dashed var(--line)}
+  .classifieds div:last-child{border-right:0}
+  .classifieds b{display:block;font:800 .68rem var(--sans);letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+  footer{text-align:center;font:italic .85rem var(--serif);color:var(--muted);padding:20px 16px 30px}
+
+  @media (max-width:760px){
+    .front{grid-template-columns:1fr}
+    .games,.classifieds{grid-template-columns:1fr}
+    .game{border-right:0;border-bottom:1px solid var(--line)}
+    .classifieds div{border-right:0;border-bottom:1px dashed var(--line)}
+    .strip .hide-sm{display:none}
+    .body-cols p:not(:first-child){display:none}
+    .title{margin-top:12px}
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="side"></div>
-  <h1>WORD GAMES</h1>
-  <div class="side"><button class="icon-btn" onclick="toggleTheme()" title="Light/dark">◐</button></div>
-</header>
-<main>
-  <p class="intro muted">Free, ad-free games to sharpen your English.</p>
-  <div class="grid">
+<div class="paper">
+  <div class="strip">
+    <span id="vol">Vol. I</span>
+    <span id="date"></span>
+    <span class="hide-sm">Price: Free · Ads: None</span>
+    <button data-theme-btn onclick="toggleTheme()">Night</button>
+  </div>
+
+  <div class="title">The <em>Soumik</em> Gazette</div>
+  <div class="motto"><span>Est. 2026</span>“All the words that are fit to guess”<span id="edition">Morning Ed.</span></div>
+
+  <div class="front">
+    <article class="lead">
+      <div class="kicker" id="kicker">Breaking</div>
+      <h2 id="headline" title="Click for another headline"></h2>
+      <p class="deck" id="deck"></p>
+      <div class="byline">By the Gazette's Word Desk · Filed from your browser</div>
+      <div class="body-cols" id="story"></div>
+    </article>
+
+    <aside class="wotd">
+      <div class="kicker">Word of the Day</div>
+      <div class="w" id="wotdW"></div>
+      <div class="pos" id="wotdP"></div>
+      <div class="m" id="wotdM"></div>
+      <div class="ex" id="wotdE"></div>
+    </aside>
+  </div>
+
+  <div class="section">Today's Puzzles</div>
+  <div class="games">
     <a class="game" href="wordle.html">
-      <div class="ic">🟩</div>
-      <div><h3>Wordle</h3><p>Guess the 5-letter word in 6 tries. A new puzzle every day, plus unlimited practice.</p></div>
+      <span class="kicker">Puzzle No. 1 · Daily</span>
+      <div class="art"><div class="mini"><b class="x">G</b><b class="y">U</b><b class="g">E</b><b class="x">S</b><b class="g">S</b></div></div>
+      <h3>Wordle</h3>
+      <p>Five letters, six tries, one word. A fresh one every morning, plus unlimited practice.</p>
+      <div class="st" id="stWordle"></div>
+      <span class="go">Play today's</span>
     </a>
     <a class="game" href="scramble.html">
-      <div class="ic">🔀</div>
-      <div><h3>Word Scramble</h3><p>Unscramble the letters using the meaning as a clue. Builds spelling and vocabulary.</p></div>
+      <span class="kicker">Puzzle No. 2 · Spelling</span>
+      <div class="art"><div class="jumble">
+        <b style="left:0;top:20px;transform:rotate(-9deg)">R</b><b style="left:44px;top:4px;transform:rotate(6deg)">D</b>
+        <b style="left:88px;top:26px;transform:rotate(-4deg)">O</b><b style="left:130px;top:8px;transform:rotate(11deg)">W</b>
+      </div></div>
+      <h3>Word Scramble</h3>
+      <p>The letters fell out of the dictionary. Use the definition to put them back in order.</p>
+      <div class="st" id="stScramble"></div>
+      <span class="go">Unscramble</span>
     </a>
     <a class="game" href="vocab.html">
-      <div class="ic">📖</div>
-      <div><h3>Vocab Quiz</h3><p>Pick the right meaning of a word and learn how it's used in a sentence.</p></div>
+      <span class="kicker">Puzzle No. 3 · Vocabulary</span>
+      <div class="art"><div class="entry"><b>lu·cid</b> <i>adj.</i><div>clear and easy to understand; see also: Soumik after coffee.</div></div></div>
+      <h3>Vocab Quiz</h3>
+      <p>Ten words, four meanings each. Pick right, then see the word used in a real sentence.</p>
+      <div class="st" id="stVocab"></div>
+      <span class="go">Take the quiz</span>
     </a>
   </div>
-</main>
-<footer>Your progress is saved in this browser only.</footer>
+
+  <div class="classifieds">
+    <div><b>Lost</b>One (1) vowel, last seen in a Wordle guess. Answers to “E”. Reward: bragging rights.</div>
+    <div><b>Wanted</b>Synonym for “thesaurus”. Serious enquiries only. No ads, please.</div>
+    <div><b>Notice</b>All progress is stored in this browser. Clearing your history will erase your streak, and your dignity.</div>
+  </div>
+</div>
+<footer>Printed fresh each visit · No advertisers were harmed, because none were let in.</footer>
+
 <script src="js/common.js"></script>
+<script src="js/vocab.js"></script>
+<script>
+const N=PLAYER_NAME;
+const day=todayIndex();
+const now=new Date();
+document.getElementById('date').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+document.getElementById('vol').textContent=`Vol. I · No. ${day+1}`;
+const h=now.getHours();
+const ed=h<5?'Late Night Ed.':h<12?'Morning Ed.':h<17?'Afternoon Ed.':h<21?'Evening Ed.':'Late Night Ed.';
+document.getElementById('edition').textContent=ed;
+
+const STORIES=[
+  [`${N} Enters the Arena; Dictionary Reportedly “Nervous”`,
+   `Sources inside the Oxford English Dictionary confirm a sharp rise in anxiety among five-letter words.`],
+  [`Local Genius ${N} Builds Own Word Arena, Bans All Ads`,
+   `Pop-ups, cookie banners and “watch a video for one more guess” were escorted off the premises at dawn.`],
+  [`${N} Spotted Near the Letter Q Again. Neighbours Advise Caution.`,
+   `Witnesses describe the suspect as “clearly looking for a U.” Police have not ruled out a triple-word score.`],
+  [`Experts Confirm: ${N}'s Vocabulary Now “Dangerously Large”`,
+   `Scientists warn that, at current rates, “ubiquitous” may soon appear in casual conversation.`],
+  [`${N} Vows to Crack Today's Wordle in Three. Critics: “Bold.”`,
+   `The opening word remains a closely guarded secret. Rivals suspect it begins with a vowel.`],
+  [`Advertisers Weep as ${N} Plays Word Games in Total Peace`,
+   `“We had a 30-second video ready and everything,” said one tearful marketing executive.`],
+];
+const BODY=[
+  `Welcome back to the arena, ${N}. Today's edition carries three puzzles, a word worth stealing and, as always, zero advertisements. The editors checked twice.`,
+  `Readers are reminded that a Wordle streak is a fragile thing, like a soufflé or a good mood on Monday. Protect it daily. Guess wisely. Do not start with “XYLYL”.`,
+  `Should the daily puzzle prove too easy, practice mode offers an endless supply of words, and the Vocab Quiz awaits anyone who thinks “pragmatic” is a type of cheese.`,
+];
+let si=Math.floor(Math.random()*STORIES.length);
+function showStory(){
+  document.getElementById('headline').textContent=STORIES[si][0];
+  document.getElementById('deck').textContent=STORIES[si][1];
+}
+document.getElementById('headline').onclick=()=>{si=(si+1)%STORIES.length;showStory();};
+showStory();
+document.getElementById('kicker').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+`, ${N}`;
+document.getElementById('story').innerHTML=BODY.map(p=>`<p>${p}</p>`).join('');
+
+const w=VOCAB[(day*37)%VOCAB.length];
+document.getElementById('wotdW').textContent=w[0];
+document.getElementById('wotdP').textContent=w[1]==='adj'?'adjective':w[1];
+document.getElementById('wotdM').textContent=w[2].charAt(0).toUpperCase()+w[2].slice(1)+'.';
+document.getElementById('wotdE').textContent=`“${w[3]}”`;
+
+// little status lines from saved progress
+const ws=load('wordle-stats-daily',null),wst=load('wordle-state-daily',null);
+let wl;
+if(wst&&wst.day===day&&wst.status==='won')wl=`Solved today in ${wst.guesses.length} ✓`;
+else if(wst&&wst.day===day&&wst.status==='lost')wl=`Today's word won. Tomorrow, revenge.`;
+else wl='Today: unsolved';
+const streak=ws&&ws.lastDay!=null&&ws.lastDay>=day-1?ws.streak:0;
+document.getElementById('stWordle').textContent=`${wl} · Streak ${streak}`;
+const sb=load('scramble-best',null),vb=load('vocab-best',null),vl=load('vocab-learned',[]);
+document.getElementById('stScramble').textContent=sb==null?'Not yet attempted':`Best round: ${sb} / 100`;
+document.getElementById('stVocab').textContent=vb==null?'Not yet attempted':`Best: ${vb}/10 · ${vl.length} words mastered`;
+</script>
 </body>
 </html>

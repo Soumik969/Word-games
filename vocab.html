@@ -3,33 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vocab Quiz · Word Games</title>
+<title>Vocab Quiz · The Soumik Gazette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-  .top{display:flex;justify-content:space-between;width:100%;margin-bottom:8px;font-weight:600}
-  .bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:18px}
-  .bar div{height:100%;background:var(--accent);transition:width .3s}
-  .q small{display:block;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
-  .q .w{font-size:2rem;font-weight:800}
-  .q .m{font-size:1.15rem;line-height:1.4}
-  .opts{display:grid;gap:10px;margin-top:18px}
-  .opt{text-align:left;background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:10px;padding:12px 14px;font-size:1rem;cursor:pointer;line-height:1.35}
-  .opt:hover:not(:disabled){border-color:var(--key)}
-  .opt.right{border-color:var(--green);background:rgba(83,141,78,.2)}
-  .opt.wrong{border-color:var(--red);background:rgba(201,72,62,.2)}
+  .top{display:flex;justify-content:space-between;width:100%;margin-bottom:8px;font:700 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase}
+  .bar{height:4px;background:var(--line);overflow:hidden;margin-bottom:18px}
+  .bar div{height:100%;background:var(--ink);transition:width .3s}
+  .q small{display:block;color:var(--accent);font:700 .68rem var(--sans);text-transform:uppercase;letter-spacing:.16em;margin-bottom:8px}
+  .q .w{font:900 2.6rem/1.05 var(--serif)}
+  .q .muted{font:italic 1rem var(--serif)}
+  .q .m{font:italic 400 1.4rem/1.35 var(--serif)}
+  .opts{display:grid;gap:0;margin-top:18px;border-bottom:1px solid var(--line)}
+  .opt{text-align:left;background:transparent;border:0;border-top:1px solid var(--line);color:var(--ink);border-radius:0;padding:13px 8px;font:400 1.08rem var(--serif);transition:background .1s;cursor:pointer;line-height:1.35}
+  .opt:hover:not(:disabled){background:var(--paper2)}
+  .opt.right{background:rgba(78,123,71,.18);box-shadow:inset 4px 0 0 var(--green)}
+  .opt.wrong{background:rgba(176,64,44,.14);box-shadow:inset 4px 0 0 var(--red);text-decoration:line-through}
   .opt:disabled{cursor:default}
-  .opt kbd{color:var(--muted);font-size:.8rem;margin-right:8px}
+  .opt kbd{color:var(--muted);font:700 .75rem var(--sans);margin-right:12px}
   .result{text-align:center}
-  .result .big{font-size:3rem;font-weight:800;color:var(--accent)}
+  .result h2{font:900 2rem var(--serif);margin:0}
+  .result .big{font:900 4rem var(--serif)}
   .missed{text-align:left;margin-top:12px}
-  .missed div{padding:6px 0;border-bottom:1px solid var(--border)}
+  .missed h3{font:700 .72rem var(--sans);letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding-bottom:4px}
+  .missed div{padding:8px 0;border-bottom:1px dashed var(--line);font-family:var(--serif)}
 </style>
 </head>
 <body>
-<header>
-  <div class="side"><a class="icon-btn" href="index.html" title="All games">⌂</a></div>
-  <h1>VOCAB QUIZ</h1>
-  <div class="side"><button class="icon-btn" onclick="toggleTheme()" title="Light/dark">◐</button></div>
+<header class="mast">
+  <a class="tbtn l" href="index.html">← Gazette</a>
+  <h1>Vocab Quiz<small>Puzzle No. 3</small></h1>
+  <div class="r"><button class="tbtn" data-theme-btn onclick="toggleTheme()">Night</button></div>
 </header>
 <main>
   <div class="card" id="game">
@@ -40,7 +45,7 @@
     <div class="word-def" id="after"></div>
   </div>
   <div class="card result" id="result" style="display:none"></div>
-  <p class="muted" style="font-size:.85rem;text-align:center;margin-top:14px">Keys 1–4 to answer, Enter for the next question.</p>
+  <p class="hint-line">Keys 1–4 to answer, Enter for the next question.</p>
 </main>
 <script src="js/common.js"></script>
 <script src="js/vocab.js"></script>

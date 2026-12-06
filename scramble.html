@@ -3,34 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Word Scramble · Word Games</title>
+<title>Word Scramble · The Soumik Gazette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-  .top{display:flex;justify-content:space-between;width:100%;margin-bottom:12px;font-weight:600}
-  .clue{font-size:1.1rem;line-height:1.4;text-align:center;margin:4px 0 18px}
-  .clue small{display:block;color:var(--muted);font-size:.8rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em}
-  .slots,.pool{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:52px;margin-bottom:14px}
-  .lt{width:44px;height:48px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;text-transform:uppercase;user-select:none}
-  .slots .lt{border:2px solid var(--border)}
-  .slots .lt.on{border-color:var(--key);cursor:pointer}
+  .top{display:flex;justify-content:space-between;width:100%;margin-bottom:14px;font:700 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase}
+  .clue{font:italic 400 1.35rem/1.35 var(--serif);text-align:center;margin:4px 0 22px}
+  .clue small{display:block;color:var(--accent);font:700 .68rem var(--sans);margin-bottom:8px;text-transform:uppercase;letter-spacing:.16em;font-style:normal}
+  .slots,.pool{display:flex;flex-wrap:nowrap;gap:5px;width:100%;justify-content:center;min-height:52px;margin-bottom:14px}
+  .lt{flex:0 1 44px;min-width:0;aspect-ratio:44/50;padding:0;border-radius:0;display:flex;align-items:center;justify-content:center;font:900 clamp(1rem,5.5vw,1.6rem) var(--serif);color:var(--ink);text-transform:uppercase;user-select:none}
+  .slots .lt{border:0;border-bottom:3px solid var(--tile)}
+  .slots .lt.on{border-color:var(--ink);cursor:pointer}
   .slots .lt.hint{border-color:var(--yellow);color:var(--yellow)}
+  .slots.right .lt{border-bottom-color:var(--green)}
   .slots.right .lt{background:var(--green);border-color:var(--green);color:#fff}
   .slots.wrong{animation:shake .4s}
   @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-  .pool .lt{background:var(--key);color:#fff;cursor:pointer;border:0}
+  .pool .lt{background:var(--paper);border:2px solid var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s}
+  .pool .lt:hover{transform:translate(-1px,-1px)}
+  .pool .lt:nth-child(odd){rotate:-3deg}.pool .lt:nth-child(3n){rotate:4deg}
   .pool .lt.used{visibility:hidden}
   .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
   .result{text-align:center}
-  .result .big{font-size:3rem;font-weight:800;color:var(--accent)}
+  .result h2{font:900 2rem var(--serif);margin:0}
+  .result .big{font:900 4rem var(--serif)}
   .missed{text-align:left;margin-top:12px}
-  .missed div{padding:6px 0;border-bottom:1px solid var(--border)}
+  .missed h3{font:700 .72rem var(--sans);letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding-bottom:4px}
+  .missed div{padding:8px 0;border-bottom:1px dashed var(--line);font-family:var(--serif)}
 </style>
 </head>
 <body>
-<header>
-  <div class="side"><a class="icon-btn" href="index.html" title="All games">⌂</a></div>
-  <h1>SCRAMBLE</h1>
-  <div class="side"><button class="icon-btn" onclick="toggleTheme()" title="Light/dark">◐</button></div>
+<header class="mast">
+  <a class="tbtn l" href="index.html">← Gazette</a>
+  <h1>Word Scramble<small>Puzzle No. 2</small></h1>
+  <div class="r"><button class="tbtn" data-theme-btn onclick="toggleTheme()">Night</button></div>
 </header>
 <main>
   <div class="card" id="game">
@@ -46,7 +53,7 @@
     <div class="word-def" id="after" style="text-align:center"></div>
   </div>
   <div class="card result" id="result" style="display:none"></div>
-  <p class="muted" style="font-size:.85rem;text-align:center;margin-top:14px">Tap letters or type them. Backspace removes, Enter goes to the next word.</p>
+  <p class="hint-line">Tap letters or type them. Backspace removes, Enter goes to the next word.</p>
 </main>
 <script src="js/common.js"></script>
 <script src="js/vocab.js"></script>
