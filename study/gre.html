@@ -19,6 +19,11 @@
   .q small{display:block;color:var(--accent);font:600 .7rem var(--sans);text-transform:uppercase;letter-spacing:.16em;margin-bottom:8px}
   .q .w{font:900 2.4rem/1.05 var(--serif)}
   .q .m{font:italic 400 1.35rem/1.35 var(--serif)}
+  .q .hintw{font:500 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+  .typein{display:flex;gap:8px;margin-top:16px}
+  .typein input{flex:1;min-width:0;height:48px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 1.3rem var(--serif);padding:0 12px;border-radius:0;outline:none}
+  .typein input.right{border-color:var(--green);box-shadow:inset 4px 0 0 var(--green)}
+  .typein input.wrong{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red);text-decoration:line-through}
   .top{display:flex;justify-content:space-between;font:500 .75rem var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
   .res{text-align:center}
   .res .big{font:900 4rem var(--serif)}
@@ -31,10 +36,68 @@
   .plan .row span{font:500 .7rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
   .plan .chip{padding:4px 9px}
   .new-tag{font:600 .62rem var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  .flash .m{font:italic 400 1.4rem/1.4 var(--serif);max-width:30em}
+  .mine{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font:italic 1rem/1.45 var(--serif)}
+  .mine span{display:block;font:600 .6rem var(--sans);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:2px}
+  .entry .mine{text-align:left}
+  .note{display:flex;gap:8px;margin-top:14px}
+  .note input{flex:1;min-width:0;height:42px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:400 1rem var(--serif);padding:0 10px;border-radius:0;outline:none}
+  .note input:focus{border-color:var(--ink)}
+  .note .btn{padding:8px 14px}
   .more{display:block;margin:16px auto 0}
   .keys{font:500 .66rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:10px}
+  .bonus-add{border:1.5px solid var(--ink);background:none;color:var(--ink);font:700 .68rem var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;cursor:pointer;border-radius:2px}
+  .bonus-add:disabled{border-color:var(--green);color:var(--green);cursor:default}
+  .small{font-size:.9rem}
+
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid var(--ink);border-bottom:1px solid var(--ink)}
+  .tile{padding:12px 10px 12px;border-left:1px solid var(--line)}
+  .tile:first-child{border-left:0}
+  .tile .lab{font:600 .62rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .tile .val{font:900 2.1rem/1.1 var(--serif);margin:4px 0 2px}
+  .tile .sub{font:italic .85rem/1.3 var(--serif);color:var(--muted)}
+  .hm-wrap{max-width:640px;margin:0 auto}
+  .hm{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
+  .hm i{display:block;aspect-ratio:1;background:var(--hm0);border-radius:2px;cursor:pointer}
+  .hm i.x{visibility:hidden}
+  .hm i.t{outline:1.5px solid var(--ink);outline-offset:1px}
+  .hm .l1{background:var(--hm1)}.hm .l2{background:var(--hm2)}.hm .l3{background:var(--hm3)}.hm .l4{background:var(--hm4)}
+  .hm-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font:500 .66rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);flex-wrap:wrap}
+  .hm-key{display:flex;align-items:center;gap:3px}
+  .hm-key i{width:11px;height:11px;border-radius:2px;display:inline-block}
+  .hm-info{min-height:1.4em;margin-top:6px;font:italic .95rem var(--serif);color:var(--ink);text-align:center}
+  body{--hm0:#e4dccb;--hm1:#c9d3b4;--hm2:#9db68c;--hm3:#6c9461;--hm4:#3d6536}
+  body.night{--hm0:#2a2824;--hm1:#2f4029;--hm2:#43633a;--hm3:#5f8b52;--hm4:#8fbd80}
+  @media (prefers-color-scheme:dark){body:not(.day){--hm0:#2a2824;--hm1:#2f4029;--hm2:#43633a;--hm3:#5f8b52;--hm4:#8fbd80}}
+  .wchip{display:inline-block;border:1.5px solid var(--line);background:none;color:var(--ink);font:400 .95rem var(--serif);padding:2px 8px;margin:3px 4px 0 0;cursor:pointer;border-radius:2px}
+  .wchip.steady{border-color:var(--green)}
+  .wchip.long{background:var(--green);border-color:var(--green);color:#fff}
+  .wchip.slip{border-color:var(--red);color:var(--red);border-style:dashed}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font:500 .64rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:4px 0 10px}
+  .legend .wchip{font-size:.7rem;padding:0 6px;margin:0 4px 0 0;cursor:default}
+  .hday{padding:12px 2px;border-bottom:1px solid var(--line)}
+  .hday .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .hday .hd b{font:700 1.05rem var(--serif)}
+  .hday .hd span{font:500 .66rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .hday .hw{margin-top:4px}
+  .hday .none{font:italic .9rem var(--serif);color:var(--muted)}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0;font:400 .95rem var(--serif)}
+  .kv dt{font:600 .64rem/1.9 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .kv dd{margin:0}
+  .note-box{border:1.5px dashed var(--ink);padding:10px 12px;margin:10px 0;font:400 .95rem/1.45 var(--serif)}
+  .file-btn input{display:none}
   @media (pointer:coarse){.keys{display:none}}
-  @media (max-width:520px){.plan{padding:12px 14px}.plan .big{font-size:1.3rem}.plan p{font-size:.88rem}.plan .gaps{display:none}.plan .row{margin-top:6px;gap:6px}.plan .row span{letter-spacing:.06em}.plan .chip{padding:3px 8px}}
+  @media (max-width:520px){
+    .plan{padding:12px 14px}.plan .big{font-size:1.3rem}.plan p{font-size:.88rem}.plan .gaps{display:none}.plan .row{margin-top:6px;gap:6px}.plan .row span{letter-spacing:.06em}.plan .chip{padding:3px 8px}
+    .tabs{gap:12px}.tabs button{letter-spacing:.07em;font-size:.74rem}
+    .tiles{grid-template-columns:repeat(2,1fr)}
+    .tile:nth-child(3){border-left:0}
+    .tile:nth-child(n+3){border-top:1px solid var(--line)}
+    .tile .val{font-size:1.7rem}
+    .flash .m{font-size:1.2rem}
+  }
+  @media (max-width:420px){.tabs .wide{display:none}}
+  @media (max-width:360px){.tabs{gap:9px}.tabs button{letter-spacing:.03em}}
 </style>
 </head>
 <body>
@@ -50,8 +113,9 @@
   <div class="tabs">
     <button data-t="today" onclick="tab('today')">Today</button>
     <button data-t="browse" onclick="tab('browse')">Browse</button>
-    <button data-t="cards" onclick="tab('cards')">Flashcards</button>
+    <button data-t="cards" onclick="tab('cards')"><span class="wide">Flash</span>cards</button>
     <button data-t="quiz" onclick="tab('quiz')">Quiz</button>
+    <button data-t="record" onclick="tab('record')">Record</button>
   </div>
 
   <section id="today">
@@ -59,7 +123,9 @@
     <div class="count" id="sessPos" style="text-align:center"></div>
     <div id="sess"></div>
     <div class="flash-actions" id="sessActs"></div>
+    <div id="sessNote"></div>
     <div class="keys" id="sessKeys"></div>
+    <div id="bonus"></div>
   </section>
 
   <section id="browse">
@@ -67,79 +133,143 @@
     <div class="chips" id="filters">
       <button class="chip" data-f="all">All</button>
       <button class="chip" data-f="learn">To learn</button>
+      <button class="chip" data-f="done">Learned</button>
       <button class="chip" data-f="star">Starred</button>
-      <button class="chip" data-f="done">Mastered</button>
+      <button class="chip" data-f="adv">Advanced</button>
       <button class="chip" data-f="mine">My words</button>
     </div>
     <div class="count" id="shown"></div>
     <div class="entry-list" id="list"></div>
     <button class="btn secondary more" id="moreBtn" onclick="shownMax+=60;renderList(true)">Show more</button>
+    <p class="hint-line">Tick a word you already know. It goes into your Record and comes back once after two weeks to check you still remember it.</p>
   </section>
 
   <section id="cards">
     <div class="chips" id="decks" style="justify-content:center">
       <button class="chip" data-d="seen">Words I've met</button>
-      <button class="chip" data-d="learn">Not mastered</button>
+      <button class="chip" data-d="slip">Slipping</button>
+      <button class="chip" data-d="learn">Not learned</button>
       <button class="chip" data-d="star">Starred</button>
       <button class="chip" data-d="all" id="deckAll">All</button>
     </div>
     <div class="count" id="cardPos" style="text-align:center"></div>
     <div id="card"></div>
     <div class="flash-actions" id="cardActs"></div>
-    <p class="hint-line">Tap the card to see the meaning. A word counts as mastered after you know it twice.</p>
+    <div id="cardNote"></div>
+    <p class="hint-line">Tap the card to see the meaning. A word counts as learned after you know it twice in a row.</p>
   </section>
 
   <section id="quiz"></section>
+
+  <section id="record"></section>
 </div>
+
+<div class="modal-bg" id="wordModal"><div class="modal"><button class="close" aria-label="Close">×</button><div id="wm"></div></div></div>
+
 <script src="../js/common.js"></script>
 <script src="gre-words.js"></script>
 <script src="srs.js"></script>
 <script>
 const STAR_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>';
 const TICK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg>';
+const TABS=['today','browse','cards','quiz','record'];
 const js=s=>esc(JSON.stringify(s));
-let box=load('gre-box',{}),stars=load('gre-star',[]),current='today';
+const plural=(n,w)=>`${n.toLocaleString('en-IN')} ${w}${n===1?'':'s'}`;
+let box=load('gre-box',{}),stars=load('gre-star',[]),stats=load('gre-stats',{}),notes=load('gre-notes',{}),current='today';
 const isDone=w=>(box[w]||0)>=2;
-function persist(){save('gre-box',box);save('gre-star',stars);updateMastery();}
+function persist(){save('gre-box',box);save('gre-star',stars);save('gre-stats',stats);updateMastery();}
 function updateMastery(){
   const n=GRE.filter(g=>isDone(g[0])).length;
-  document.getElementById('mastery').textContent=`${n} of ${GRE.length} words mastered`;
+  document.getElementById('mastery').textContent=`${n.toLocaleString('en-IN')} of ${GRE.length.toLocaleString('en-IN')} words learned`;
   document.getElementById('bar').style.width=(100*n/GRE.length)+'%';
 }
 function tab(t){
+  if(!TABS.includes(t))t='today';
   current=t;save('gre-tab2',t);
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  ['today','browse','cards','quiz'].forEach(id=>document.getElementById(id).style.display=id===t?'':'none');
+  TABS.forEach(id=>document.getElementById(id).style.display=id===t?'':'none');
   if(t==='today')renderToday();
   if(t==='browse')renderList();
   if(t==='cards')startDeck();
   if(t==='quiz')startQuiz();
-}
-function synChips(g){return g[4].map(s=>`<span class="syn">${esc(s)}</span>`).join('');}
-function cardFace(g,flipped,onclick,tag){
-  return `<div class="flash" onclick="${onclick}">
-    ${tag?`<div class="new-tag">${tag}</div>`:''}
-    <div class="w">${esc(g[0])}</div><div class="pos">${esc(g[1])}</div>
-    ${flipped?`<div class="def">${esc(g[2])}</div>${g[3]?`<div class="ex">“${esc(g[3])}”</div>`:''}<div style="margin-top:8px">${synChips(g)}</div>`:'<div class="tap">Tap to reveal</div>'}
-  </div>`;
+  if(t==='record')renderRecord();
 }
 
-let sq=[],sFlip=false,sMode='rev';
-function fmtDate(dayIdx){const d=new Date(Date.UTC(2026,0,1)+dayIdx*864e5);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});}
+function record(w,ok,src){
+  const t=todayIndex(),before=box[w]||0,st=stats[w]||(stats[w]={}),day={};
+  if(st.f==null)st.f=t;
+  box[w]=ok?before+1:0;
+  if(src==='new'||src==='again'){if(src==='new'&&ok)day.n=1;}
+  else{
+    st.r=(st.r||0)+1;day.r=1;
+    if(ok){st.c=(st.c||0)+1;st.cs=(st.cs||0)+1;day.c=1;}
+    else{st.m=(st.m||0)+1;st.cs=0;}
+    st.last=t;
+  }
+  if(before<2&&box[w]>=2&&st.l==null)st.l=t;
+  if(Object.keys(day).length)logDay(day);
+  persist();
+}
+function forget(w){
+  const srs=srsState();
+  if(srs[w]){srs[w]={s:0,d:todayIndex()};save('gre-srs',srs);}
+}
+function slipping(){
+  return GRE.filter(g=>{const st=stats[g[0]];if(!st)return false;return (st.l!=null&&!isDone(g[0]))||((st.m||0)>=2&&(st.cs||0)<3);}).map(g=>g[0]);
+}
+
+function synChips(g){return g[4].map(s=>`<span class="syn">${esc(s)}</span>`).join('');}
+function mineHtml(w){return notes[w]?`<div class="mine"><span>Your sentence</span>${esc(notes[w])}</div>`:'';}
+function cardFace(g,flipped,onclick,tag,reverse){
+  const head=tag?`<div class="new-tag">${tag}</div>`:'';
+  if(reverse&&!flipped)return `<div class="flash" onclick="${onclick}">${head}
+    <div class="m">${esc(g[2])}</div>
+    <div class="pos">${esc(g[1])} · ${g[0].length} letters · starts with “${esc(g[0][0])}”</div>
+    <div class="tap">Think of the word, then tap</div></div>`;
+  return `<div class="flash" onclick="${onclick}">${head}
+    <div class="w">${esc(g[0])}</div><div class="pos">${esc(g[1])}</div>
+    ${flipped?`<div class="def">${esc(g[2])}</div>${g[3]?`<div class="ex">“${esc(g[3])}”</div>`:''}<div style="margin-top:8px">${synChips(g)}</div>${mineHtml(g[0])}`:'<div class="tap">Tap to reveal</div>'}
+  </div>`;
+}
+function noteRow(w){
+  return `<div class="note"><input id="noteIn" maxlength="220" autocomplete="off" placeholder="Use “${esc(w)}” in a sentence of your own" value="${esc(notes[w]||'')}" onkeydown="if(event.key==='Enter'){event.preventDefault();saveNote(${js(w)})}"><button class="btn secondary" onclick="saveNote(${js(w)})">Save</button></div>`;
+}
+function saveNote(w){
+  const v=document.getElementById('noteIn').value.trim().replace(/\s+/g,' ');
+  const had=!!notes[w];
+  if(v){
+    const stem=w.toLowerCase().slice(0,Math.max(3,w.length-3));
+    if(!v.toLowerCase().includes(stem))return toast(`Use the word “${w}” in your sentence`,2200);
+    if(v.split(' ').length<4)return toast('Make it a full sentence',2000);
+    notes[w]=v;
+  }else delete notes[w];
+  save('gre-notes',notes);
+  if(v&&!had){logDay({s:1});addPoints(3,'sentence saved');}
+  else toast(v?'Sentence updated':'Sentence removed');
+  if(current==='today')drawSession();else drawCard();
+}
+
+let sq=[],sFlip=false;
 function renderToday(){
   const {rev,fresh,plan,srs}=studyQueue();
   box=load('gre-box',{});
-  const met=GRE.filter(g=>isKnown(g[0],srs,box)).length,left=GRE.length-met,pd=perDay();
-  const streak=streakNow();
-  const total=rev.length+fresh.length;
+  const pd=perDay(),streak=streakNow(),total=rev.length+fresh.length,t=todayIndex();
+  const coreMet=CORE.filter(w=>isKnown(w,srs,box)).length,coreLeft=CORE.length-coreMet;
+  const allMet=GRE.filter(g=>isKnown(g[0],srs,box)).length,allLeft=GRE.length-allMet;
+  const fin=n=>fmtDate(t+Math.ceil(n/pd));
+  let where;
+  if(coreLeft)where=`You have met ${coreMet.toLocaleString('en-IN')} of the ${CORE.length.toLocaleString('en-IN')} core words. At ${pd} a day you will finish them by ${fin(coreLeft)}, and all ${GRE.length.toLocaleString('en-IN')} words by ${fin(allLeft)}.`;
+  else if(allLeft)where=`You have met every core word. Now the advanced list: ${allMet-CORE.length} of ${(GRE.length-CORE.length).toLocaleString('en-IN')} met, all done by ${fin(allLeft)}.`;
+  else where='You have met every word on the list. Keep up the reviews.';
   document.getElementById('plan').innerHTML=`
     <div class="kicker">Today's plan${streak?` · ${streak}-day streak`:''}</div>
-    <div class="big">${total?`${rev.length} review${rev.length===1?'':'s'} · ${fresh.length} new word${fresh.length===1?'':'s'}`:'All done for today'}</div>
-    <p>You have met ${met} of ${GRE.length} words. ${left?`At ${pd} new words a day you will have seen them all by ${fmtDate(todayIndex()+Math.ceil(left/pd))}.`:'You have seen every word. Keep up the reviews.'}</p>
+    <div class="big">${total?`${plural(rev.length,'review')} · ${plural(fresh.length,'new word')}`:'All done for today'}</div>
+    <p>${where}</p>
     <p class="gaps">Words you know come back after 1, 3, 7, 14, 30 and 60 days. Words you miss come back today.</p>
     <div class="row"><span>New a day</span>${[5,10,15,20].map(n=>`<button class="chip ${n===pd?'on':''}" onclick="setPerDay(${n})">${n}</button>`).join('')}</div>`;
-  sq=shuffle(rev).map(w=>({w,isNew:false})).concat(fresh.map(w=>({w,isNew:true})));
+  sq=shuffle(rev).map(w=>({w,isNew:false,reverse:(srs[w].s||0)>=2&&Math.random()<.5})).concat(fresh.map(w=>({w,isNew:true})));
   sFlip=false;drawSession();
+  bonusWords();
 }
 function setPerDay(n){
   save('gre-daily',n);
@@ -150,7 +280,8 @@ function setPerDay(n){
   plan.complete=false;save('gre-plan',plan);renderToday();
 }
 function drawSession(){
-  const c=document.getElementById('sess'),a=document.getElementById('sessActs'),pos=document.getElementById('sessPos'),k=document.getElementById('sessKeys');
+  const c=document.getElementById('sess'),a=document.getElementById('sessActs'),pos=document.getElementById('sessPos'),k=document.getElementById('sessKeys'),nt=document.getElementById('sessNote');
+  nt.innerHTML='';
   if(!sq.length){
     const plan=todayPlan();
     if(plan.done.length&&!plan.complete){
@@ -161,14 +292,18 @@ function drawSession(){
       renderToday();return;
     }
     pos.textContent='';k.textContent='';
-    c.innerHTML=`<div class="flash" style="cursor:default"><div class="w">Done for today</div><div class="pos">${plan.done.length} word${plan.done.length===1?'':'s'} studied today${streakNow()?` · ${streakNow()}-day streak`:''}</div><div class="tap">Come back tomorrow for your next set</div></div>`;
-    a.innerHTML=`<button class="btn secondary" onclick="learnMore()">Learn 5 more</button><button class="btn" onclick="tab('quiz')">Take a quiz</button>`;
+    c.innerHTML=`<div class="flash" style="cursor:default"><div class="w">Done for today</div><div class="pos">${plural(plan.done.length,'word')} studied today${streakNow()?` · ${streakNow()}-day streak`:''}</div><div class="tap">Come back tomorrow for your next set</div></div>`;
+    a.innerHTML=`<button class="btn secondary" onclick="learnMore()">Learn 5 more</button><button class="btn" onclick="tab('record')">See my record</button>`;
     return;
   }
   const it=sq[0],g=GRE_BY[it.w];
-  pos.textContent=`${sq.length} card${sq.length===1?'':'s'} left`;
-  c.innerHTML=cardFace(g,sFlip,'sFlipIt()',it.isNew?'New word':'Review');
-  a.innerHTML=sFlip?`<button class="btn secondary" onclick="sGrade(false)">Still learning</button><button class="btn" onclick="sGrade(true)">I know it</button>`
+  pos.textContent=`${plural(sq.length,'card')} left`;
+  const tag=it.isNew?(g[5]===2?'New word · Advanced':'New word'):it.again?'Once more':it.reverse?'Review · name the word':'Review';
+  c.innerHTML=cardFace(g,sFlip,'sFlipIt()',tag,it.reverse);
+  if(sFlip){
+    a.innerHTML=`<button class="btn secondary" onclick="sGrade(false)">${it.reverse?'Didn\'t get it':'Still learning'}</button><button class="btn" onclick="sGrade(true)">${it.reverse?'Got it':'I know it'}</button>`;
+    nt.innerHTML=noteRow(g[0]);
+  }else a.innerHTML=it.reverse?`<button class="btn" onclick="sFlipIt()">Show the word</button>`
     :`<button class="btn secondary" onclick="speak(${js(g[0])})">Hear it</button><button class="btn" onclick="sFlipIt()">Show meaning</button>`;
   k.textContent=sFlip?'1 still learning · 2 I know it':'Space to reveal';
 }
@@ -178,20 +313,116 @@ function sGrade(knew){
   if(knew){
     const s=it.isNew?1:Math.min((srs[w]?.s||0)+1,GAPS.length-1);
     srs[w]={s,d:t+GAPS[s]};
-    box[w]=(box[w]||0)+1;
     if(!plan.done.includes(w))plan.done.push(w);
   }else{
     if(!it.isNew||srs[w])srs[w]={s:0,d:t};
-    box[w]=0;
-    sq.push(it);
+    sq.push({w,isNew:it.isNew,again:true});
   }
-  save('gre-srs',srs);save('gre-plan',plan);persist();
+  save('gre-srs',srs);save('gre-plan',plan);
+  record(w,knew,it.isNew?'new':it.again?'again':'rev');
   sFlip=false;drawSession();
 }
 function learnMore(){
   const plan=todayPlan();
   plan.new=plan.new.concat(nextNew(5,srsState(),box,plan.new));plan.complete=true;save('gre-plan',plan);
   renderToday();
+}
+
+const POS_MAP={n:'noun',v:'verb',adj:'adj'};
+let bonusItems=[],bonusBusy=false;
+async function datamuse(q){
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch(`https://api.datamuse.com/words?${q}&md=dpf&max=30`,{signal:ctl.signal});
+    if(!r.ok)throw new Error(r.status);
+    return await r.json();
+  }finally{clearTimeout(tm);}
+}
+function pickRelated(list,src,seen){
+  const want=GRE_BY[src]?.[1],out=[];
+  for(const x of list||[]){
+    const w=x.word;
+    if(out.length>=2)break;
+    if(!/^[a-z]{5,15}$/.test(w)||GRE_BY[w]||seen.has(w)||w.startsWith(src.slice(0,5)))continue;
+    const f=parseFloat(((x.tags||[]).find(t=>t.startsWith('f:'))||'f:0').slice(2));
+    if(!(f>=0.05&&f<=6))continue;
+    const defs=(x.defs||[]).map(s=>s.split('\t')).filter(([p,d])=>POS_MAP[p]&&d&&d.length<=150);
+    const d=defs.find(([p])=>POS_MAP[p]===want)||defs[0];
+    if(!d)continue;
+    seen.add(w);
+    out.push([w,POS_MAP[d[0]],d[1].trim().replace(/[.;]+$/,''),src]);
+  }
+  return out;
+}
+async function bonusWords(force){
+  const el=document.getElementById('bonus'),t=todayIndex();
+  const cached=load('gre-bonus',null);
+  if(cached&&cached.day===t&&!force){bonusItems=cached.items;return drawBonus();}
+  if(bonusBusy)return;
+  const src=todayPlan().new.filter(w=>GRE_BASE.has(w)).slice(0,6);
+  if(!src.length){el.innerHTML='';return;}
+  bonusBusy=true;
+  el.innerHTML=`<div class="section-h">From the web today</div><div class="empty">Looking for related words…</div>`;
+  const seen=new Set();let ok=0;const items=[];
+  await Promise.all(src.map(async w=>{
+    try{
+      let got=pickRelated(await datamuse(`rel_syn=${encodeURIComponent(w)}`),w,seen);ok++;
+      if(!got.length)got=pickRelated(await datamuse(`ml=${encodeURIComponent(w)}`),w,seen);
+      items.push(...got);
+    }catch(e){}
+  }));
+  bonusBusy=false;
+  if(!ok){
+    el.innerHTML=`<div class="section-h">From the web today</div><div class="empty">Could not reach the word service. Check your connection.<br><br><button class="btn secondary" onclick="bonusWords(true)">Try again</button></div>`;
+    return;
+  }
+  bonusItems=items.sort((a,b)=>src.indexOf(a[3])-src.indexOf(b[3])).slice(0,6);
+  save('gre-bonus',{day:t,items:bonusItems});
+  drawBonus();
+}
+function drawBonus(){
+  const el=document.getElementById('bonus');
+  if(!bonusItems.length){el.innerHTML='';return;}
+  const left=bonusItems.filter(b=>!GRE_BY[b[0]]).length;
+  el.innerHTML=`<div class="section-h">From the web today</div>
+    <p class="muted small" style="text-align:center;margin:0 0 10px">Related words found online for today's set. Add the ones you want and they join today's plan.</p>
+    <div class="entry-list">${bonusItems.map((b,i)=>`
+      <div class="entry">
+        <div class="head"><a class="w" href="dictionary.html?w=${encodeURIComponent(b[0])}">${esc(b[0])}</a><span class="pos">${esc(b[1])}</span>
+          <span class="acts"><button class="ibtn" title="Hear it" onclick="speak(${js(b[0])})">${SPEAKER_SVG}</button><button class="bonus-add" ${GRE_BY[b[0]]?'disabled':''} onclick="addBonus(${i})">${GRE_BY[b[0]]?'Added':'Add'}</button></span></div>
+        <div class="def">${esc(b[2])}</div>
+        <div class="ex">Related to ${esc(b[3])}</div>
+      </div>`).join('')}</div>
+    ${left>1?`<div class="flash-actions"><button class="btn secondary" onclick="addAllBonus()">Add all ${left}</button></div>`:''}`;
+}
+async function exampleFor(w,pos){
+  try{
+    const r=await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(w)}`);
+    if(!r.ok)return '';
+    const data=await r.json(),want={noun:'noun',verb:'verb',adj:'adjective'}[pos];
+    const ms=data.flatMap(e=>e.meanings||[]);
+    for(const m of ms.filter(m=>m.partOfSpeech===want).concat(ms))
+      for(const d of m.definitions||[])if(d.example&&d.example.toLowerCase().includes(w.slice(0,Math.max(3,w.length-3))))return d.example.replace(/^./,c=>c.toUpperCase());
+  }catch(e){}
+  return '';
+}
+function addBonus(i,quiet){
+  const b=bonusItems[i];
+  if(!b||GRE_BY[b[0]])return;
+  const entry=[b[0],b[1],b[2],'',[b[3]]];
+  addCustomWord(entry);
+  exampleFor(b[0],b[1]).then(ex=>{
+    if(!ex)return;
+    const list=load('gre-custom',[]),c=list.find(x=>x[0]===b[0]);
+    if(c){c[3]=ex;save('gre-custom',list);}
+    if(GRE_BY[b[0]])GRE_BY[b[0]][3]=ex;
+  });
+  if(!quiet){toast(`Added “${b[0]}” to today's plan`);renderToday();}
+}
+function addAllBonus(){
+  const n=bonusItems.filter(b=>!GRE_BY[b[0]]).length;
+  bonusItems.forEach((b,i)=>addBonus(i,true));
+  toast(`Added ${plural(n,'word')} to today's plan`);renderToday();
 }
 
 let filter='all',shownMax=60;
@@ -203,65 +434,86 @@ function renderList(keep){
     if(filter==='learn'&&isDone(g[0]))return false;
     if(filter==='done'&&!isDone(g[0]))return false;
     if(filter==='star'&&!stars.includes(g[0]))return false;
+    if(filter==='adv'&&g[5]!==2)return false;
     if(filter==='mine'&&GRE_BASE.has(g[0]))return false;
     if(!q)return true;
     return g[0].includes(q)||g[2].toLowerCase().includes(q)||g[4].some(s=>s.includes(q));
   }).sort((a,b)=>a[0].localeCompare(b[0]));
-  document.getElementById('shown').textContent=`${rows.length} word${rows.length===1?'':'s'}`;
+  document.getElementById('shown').textContent=plural(rows.length,'word');
   document.getElementById('moreBtn').style.display=rows.length>shownMax?'':'none';
   document.getElementById('list').innerHTML=rows.length?rows.slice(0,shownMax).map(g=>`
     <div class="entry">
       <div class="head">
         <a class="w" href="dictionary.html?w=${encodeURIComponent(g[0])}">${esc(g[0])}</a><span class="pos">${esc(g[1])}</span>
-        ${isDone(g[0])?'<span class="lvl-tag m">Mastered</span>':''}
+        ${isDone(g[0])?'<span class="lvl-tag m">Learned</span>':''}${g[5]===2?'<span class="lvl-tag">Advanced</span>':''}
         <span class="acts">
           <button class="ibtn" title="Hear it" onclick="speak(${js(g[0])})">${SPEAKER_SVG}</button>
           <button class="ibtn ${stars.includes(g[0])?'on':''}" title="Star" onclick="toggleStar(${js(g[0])})">${STAR_SVG}</button>
-          <button class="ibtn ${isDone(g[0])?'on':''}" title="Mark as mastered" onclick="toggleDone(${js(g[0])})">${TICK_SVG}</button>
+          <button class="ibtn ${isDone(g[0])?'on':''}" title="I know this word" onclick="toggleDone(${js(g[0])})">${TICK_SVG}</button>
         </span>
       </div>
       <div class="def">${esc(g[2])}</div>
       ${g[3]?`<div class="ex">“${esc(g[3])}”</div>`:''}
       <div>${synChips(g)}</div>
-    </div>`).join(''):`<div class="empty">${filter==='mine'?'Words you add from the Dictionary appear here.':'No words here yet.'}</div>`;
+      ${mineHtml(g[0])}
+    </div>`).join(''):`<div class="empty">${filter==='mine'?'Words you add from the Dictionary or from the web appear here.':'No words here yet.'}</div>`;
 }
 function toggleStar(w){stars=stars.includes(w)?stars.filter(x=>x!==w):stars.concat(w);persist();renderList(true);}
-function toggleDone(w){box[w]=isDone(w)?0:2;persist();renderList(true);}
+function toggleDone(w){
+  const t=todayIndex(),st=stats[w]||(stats[w]={}),srs=srsState(),plan=todayPlan();
+  if(isDone(w)){
+    box[w]=0;delete st.k;delete st.l;
+    if(srs[w]){srs[w]={s:0,d:t};save('gre-srs',srs);}
+  }else{
+    box[w]=2;st.k=t;if(st.f==null)st.f=t;if(st.l==null)st.l=t;
+    logDay({k:1});
+    if(!srs[w]||srs[w].s<4){srs[w]={s:4,d:t+GAPS[4]};save('gre-srs',srs);}
+    if(plan.new.includes(w)&&!plan.done.includes(w)){
+      plan.new=plan.new.filter(x=>x!==w).concat(nextNew(1,srsState(),box,plan.new));save('gre-plan',plan);
+    }
+    toast(`“${w}” added to your record`);
+  }
+  persist();renderList(true);
+}
 document.getElementById('q').addEventListener('input',()=>renderList());
 document.querySelectorAll('#filters .chip').forEach(c=>c.onclick=()=>{filter=c.dataset.f;renderList();});
 
 let deckKind=load('gre-deck','seen'),deck=[],di=0,flipped=false;
-document.getElementById('deckAll').textContent=`All ${GRE.length}`;
+document.getElementById('deckAll').textContent=`All ${GRE.length.toLocaleString('en-IN')}`;
 document.querySelectorAll('#decks .chip').forEach(c=>c.onclick=()=>{deckKind=c.dataset.d;save('gre-deck',deckKind);startDeck();});
 function startDeck(){
   document.querySelectorAll('#decks .chip').forEach(c=>c.classList.toggle('on',c.dataset.d===deckKind));
   const srs=srsState();
   let pool=GRE;
   if(deckKind==='seen')pool=GRE.filter(g=>srs[g[0]]);
+  if(deckKind==='slip'){const s=new Set(slipping());pool=GRE.filter(g=>s.has(g[0]));}
   if(deckKind==='learn')pool=GRE.filter(g=>!isDone(g[0]));
   if(deckKind==='star')pool=GRE.filter(g=>stars.includes(g[0]));
   deck=shuffle(pool).slice(0,20);di=0;flipped=false;drawCard();
 }
 function drawCard(){
-  const c=document.getElementById('card'),a=document.getElementById('cardActs'),pos=document.getElementById('cardPos');
+  const c=document.getElementById('card'),a=document.getElementById('cardActs'),pos=document.getElementById('cardPos'),nt=document.getElementById('cardNote');
+  nt.innerHTML='';
   if(!deck.length){
-    const msg={star:'Star some words in Browse to study them here.',seen:'Words from your daily plan collect here. Start with the Today tab.'}[deckKind]||'Nothing left to learn here. Impressive.';
+    const msg={star:'Star some words in Browse to study them here.',seen:'Words from your daily plan collect here. Start with the Today tab.',slip:'No words are slipping right now. Words you learned and then missed show up here.'}[deckKind]||'Nothing left to learn here. Impressive.';
     c.innerHTML=`<div class="empty">${msg}</div>`;a.innerHTML='';pos.textContent='';return;
   }
   if(di>=deck.length){
-    c.innerHTML=`<div class="flash"><div class="w">Deck done</div><div class="pos">${deck.length} cards reviewed</div></div>`;
+    c.innerHTML=`<div class="flash"><div class="w">Deck done</div><div class="pos">${plural(deck.length,'card')} reviewed</div></div>`;
     a.innerHTML='<button class="btn" onclick="startDeck()">New deck</button>';pos.textContent='';return;
   }
   const g=deck[di];
   pos.textContent=`Card ${di+1} of ${deck.length}`;
-  c.innerHTML=cardFace(g,flipped,'flip()');
+  c.innerHTML=cardFace(g,flipped,'flip()',deckKind==='slip'?'Slipping':'');
   a.innerHTML=flipped?`<button class="btn secondary" onclick="grade(false)">Still learning</button><button class="btn" onclick="grade(true)">I know it</button>`
     :`<button class="btn secondary" onclick="speak(${js(g[0])})">Hear it</button><button class="btn" onclick="flip()">Show meaning</button>`;
+  if(flipped)nt.innerHTML=noteRow(g[0]);
 }
 function flip(){flipped=!flipped;drawCard();}
 function grade(knew){
   const w=deck[di][0];
-  box[w]=knew?(box[w]||0)+1:0;persist();
+  if(!knew)forget(w);
+  record(w,knew,'card');
   di++;flipped=false;drawCard();
 }
 
@@ -271,7 +523,12 @@ function startQuiz(){
   const met=GRE.filter(g=>srs[g[0]]);
   const base=met.length>=QN?met:GRE;
   const pool=shuffle(base.filter(g=>!isDone(g[0]))).concat(shuffle(base.filter(g=>isDone(g[0]))));
-  qs=pool.slice(0,QN).map(g=>({g,type:g[4].length?['meaning','word','syn'][Math.floor(Math.random()*3)]:['meaning','word'][Math.floor(Math.random()*2)]}));
+  qs=pool.slice(0,QN).map(g=>{
+    const types=['meaning','word'];
+    if(g[4].length)types.push('syn');
+    if(srs[g[0]]&&/^[a-z-]+$/.test(g[0]))types.push('type');
+    return {g,type:types[Math.floor(Math.random()*types.length)]};
+  });
   qi=0;qscore=0;qmissed=[];showQ();
 }
 function showQ(){
@@ -279,6 +536,15 @@ function showQ(){
   if(qi>=QN)return endQuiz();
   answered=false;
   const {g,type}=qs[qi];
+  const head=`<div class="top"><span>Question ${qi+1} / ${QN}</span><span>Score ${qscore}</span></div>`;
+  if(type==='type'){
+    el.innerHTML=`${head}<div class="q"><small>Type the word that means…</small><div class="m">${esc(g[2])}</div>
+      <div class="hintw">${esc(g[1])} · ${g[0].length} letters · starts with “${esc(g[0][0])}”</div></div>
+      <div class="typein"><input id="typeIn" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();checkTyped()}"><button class="btn" id="typeBtn" onclick="checkTyped()">Check</button></div>
+      <div class="word-def" id="after"></div>`;
+    document.getElementById('typeIn').focus();
+    return;
+  }
   const near=x=>x[0]===g[0]||x[4].some(y=>g[4].includes(y))||g[4].includes(x[0])||x[4].includes(g[0]);
   let others=shuffle(GRE.filter(x=>x[1]===g[1]&&!near(x)&&(type!=='syn'||x[4].length))).slice(0,3);
   if(others.length<3)others=others.concat(shuffle(GRE.filter(x=>!near(x)&&!others.includes(x)&&(type!=='syn'||x[4].length))).slice(0,3-others.length));
@@ -286,23 +552,35 @@ function showQ(){
   if(type==='meaning'){prompt=`<small>What does this word mean?</small><div class="w">${esc(g[0])}</div>`;opts=shuffle([g,...others]).map(x=>[x===g,esc(x[2])]);}
   else if(type==='word'){prompt=`<small>Which word means…</small><div class="m">${esc(g[2])}</div>`;opts=shuffle([g,...others]).map(x=>[x===g,`<b>${esc(x[0])}</b>`]);}
   else{prompt=`<small>Which is closest in meaning to…</small><div class="w">${esc(g[0])}</div>`;opts=shuffle([[true,esc(g[4][0])],...others.map(x=>[false,esc(x[4][0])])]);}
-  el.innerHTML=`<div class="top"><span>Question ${qi+1} / ${QN}</span><span>Score ${qscore}</span></div>
-    <div class="q">${prompt}</div>
+  el.innerHTML=`${head}<div class="q">${prompt}</div>
     <div class="opts">${opts.map((o,i)=>`<button class="opt" data-ok="${o[0]?1:''}" onclick="answer(this)"><kbd>${i+1}</kbd>${o[1]}</button>`).join('')}</div>
     <div class="word-def" id="after"></div>`;
 }
 function answer(btn){
   if(answered)return;answered=true;
-  const g=qs[qi].g,ok=!!btn.dataset.ok;
+  const ok=!!btn.dataset.ok;
   document.querySelectorAll('#quiz .opt').forEach(b=>{b.disabled=true;if(b.dataset.ok)b.classList.add('right');});
-  if(ok){qscore++;box[g[0]]=(box[g[0]]||0)+1;}
-  else{
-    btn.classList.add('wrong');box[g[0]]=0;qmissed.push(g);if(!stars.includes(g[0]))stars.push(g[0]);
-    const srs=srsState();if(srs[g[0]]){srs[g[0]]={s:0,d:todayIndex()};save('gre-srs',srs);}
-  }
-  persist();
-  document.getElementById('after').innerHTML=`<b>${esc(g[0])}</b> <span class="muted">(${esc(g[1])})</span>: ${esc(g[2])}${g[3]?`<br><i>“${esc(g[3])}”</i>`:''}<br><br><button class="btn" onclick="qi++;showQ()">${qi+1<QN?'Next →':'See results'}</button>`;
+  if(!ok)btn.classList.add('wrong');
+  settle(ok);
 }
+function checkTyped(){
+  if(answered)return nextQ();
+  const inp=document.getElementById('typeIn'),v=inp.value.trim().toLowerCase();
+  if(!v)return toast('Type your answer first');
+  answered=true;
+  const g=qs[qi].g,ok=v===g[0].toLowerCase();
+  inp.classList.add(ok?'right':'wrong');inp.readOnly=true;
+  document.getElementById('typeBtn').textContent=qi+1<QN?'Next →':'Results';
+  settle(ok,ok?'':`The word was <b>${esc(g[0])}</b>. `);
+}
+function settle(ok,lead=''){
+  const g=qs[qi].g;
+  if(ok)qscore++;
+  else{qmissed.push(g);if(!stars.includes(g[0]))stars.push(g[0]);forget(g[0]);}
+  record(g[0],ok,'quiz');
+  document.getElementById('after').innerHTML=`${lead}<b>${esc(g[0])}</b> <span class="muted">(${esc(g[1])})</span>: ${esc(g[2])}${g[3]?`<br><i>“${esc(g[3])}”</i>`:''}<br><br><button class="btn" onclick="nextQ()">${qi+1<QN?'Next →':'See results'}</button>`;
+}
+function nextQ(){qi++;showQ();}
 function endQuiz(){
   const pts=qscore*6;addPoints(pts);
   document.getElementById('quiz').innerHTML=`<div class="res"><h2 style="font:900 2rem var(--serif);margin:0">Quiz complete</h2><div class="big">${qscore}/${QN}</div>
@@ -311,6 +589,145 @@ function endQuiz(){
     <div class="entry-list" style="text-align:left">${qmissed.map(g=>`<div class="entry"><div class="head"><span class="w">${esc(g[0])}</span><span class="pos">${esc(g[1])}</span></div><div class="def">${esc(g[2])}</div>${g[3]?`<div class="ex">“${esc(g[3])}”</div>`:''}</div>`).join('')}</div>
     <br><button class="btn" onclick="startQuiz()">Another quiz</button></div>`;
 }
+
+const BACKUP_KEYS=/^(dict|gre|ladder|scramble|speak|vocab|wg|wordle)-/;
+let histMax=10;
+function strength(w,srs){
+  if(!isDone(w))return ['slip','Slipping'];
+  const s=srs[w]?.s;
+  if(s>=5)return ['long','Long-term'];
+  if(s>=3)return ['steady','Steady'];
+  return ['recent','Recent'];
+}
+function dayStats(d){
+  if(!d)return '';
+  const bits=[];
+  if(d.n)bits.push(`${d.n} new`);
+  if(d.r)bits.push(`${plural(d.r,'answer')}, ${Math.round(100*(d.c||0)/d.r)}% right`);
+  if(d.k)bits.push(`${d.k} ticked`);
+  if(d.s)bits.push(plural(d.s,'sentence'));
+  return bits.join(' · ');
+}
+function weekday(i){return ((i+3)%7+7)%7;}
+function renderRecord(){
+  const srs=srsState(),days=load('gre-days',{}),t=todayIndex();
+  stats=load('gre-stats',{});box=load('gre-box',{});
+  const learnedNow=GRE.filter(g=>isDone(g[0])).map(g=>g[0]);
+  const ever=GRE.filter(g=>isDone(g[0])||stats[g[0]]?.l!=null).map(g=>g[0]);
+  const thisWeek=learnedNow.filter(w=>stats[w]?.l!=null&&stats[w].l>t-7).length;
+  const slips=slipping();
+  const longN=Object.keys(srs).filter(w=>GRE_BY[w]&&srs[w].s>=5&&isDone(w)).length;
+  let r30=0,c30=0;for(let i=t-29;i<=t;i++){const d=days[i];if(d){r30+=d.r||0;c30+=d.c||0;}}
+  const retained=ever.length?Math.round(100*learnedNow.length/ever.length):0;
+  const studied=Object.keys(days).filter(k=>{const d=days[k];return d.n||d.r||d.k;}).length;
+
+  const start=t-weekday(t)-25*7,cells=[];
+  const lvl=v=>v<=0?0:v<10?1:v<25?2:v<50?3:4;
+  for(let i=start;i<start+26*7;i++){
+    if(i>t){cells.push('<i class="x"></i>');continue;}
+    const d=days[i],v=d?(d.n||0)+(d.r||0)+(d.k||0):0;
+    cells.push(`<i class="l${lvl(v)}${i===t?' t':''}" data-d="${i}" title="${esc(fmtDate(i,{weekday:'short'})+(v?': '+dayStats(d):': no study'))}"></i>`);
+  }
+
+  const byDay={};
+  for(const w of learnedNow.concat(slips.filter(w=>stats[w]?.l!=null))){
+    const l=stats[w]?.l;
+    if(l==null)continue;
+    (byDay[l]||(byDay[l]=new Set())).add(w);
+  }
+  const earlier=learnedNow.filter(w=>stats[w]?.l==null);
+  const dayList=[...new Set(Object.keys(byDay).map(Number).concat(Object.keys(days).map(Number).filter(i=>{const d=days[i];return d.n||d.r||d.k||d.s;})))].sort((a,b)=>b-a);
+  const chip=w=>{const [cls,lab]=strength(w,srs);return `<button class="wchip ${cls}" title="${lab}" onclick="showWord(${js(w)})">${esc(w)}</button>`;};
+  const lastBackup=load('wg-backup-day',null);
+
+  document.getElementById('record').innerHTML=`
+    <div class="tiles">
+      <div class="tile"><div class="lab">Words learned</div><div class="val">${learnedNow.length.toLocaleString('en-IN')}</div><div class="sub">${thisWeek?`${thisWeek} this week`:'none yet this week'}</div></div>
+      <div class="tile"><div class="lab">Still remembered</div><div class="val">${ever.length?retained+'%':'–'}</div><div class="sub">${ever.length?`${plural(slips.length,'word')} slipping`:'of the words you learn'}</div></div>
+      <div class="tile"><div class="lab">Long-term memory</div><div class="val">${longN.toLocaleString('en-IN')}</div><div class="sub">recalled after two weeks or more</div></div>
+      <div class="tile"><div class="lab">Recall, last 30 days</div><div class="val">${r30?Math.round(100*c30/r30)+'%':'–'}</div><div class="sub">${r30?plural(r30,'answer'):'no reviews yet'}</div></div>
+    </div>
+
+    <div class="section-h">Study days</div>
+    <div class="hm-wrap">
+      <div class="hm" id="hm">${cells.join('')}</div>
+      <div class="hm-foot"><span>${plural(studied,'day')} studied${streakNow()?` · ${streakNow()}-day streak`:''}</span>
+        <span class="hm-key">Less <i style="background:var(--hm0)"></i><i style="background:var(--hm1)"></i><i style="background:var(--hm2)"></i><i style="background:var(--hm3)"></i><i style="background:var(--hm4)"></i> More</span></div>
+      <div class="hm-info" id="hmInfo">Tap a square to see that day.</div>
+    </div>
+
+    <div class="section-h">Slipping away</div>
+    ${slips.length?`<p class="muted small" style="margin:0 0 6px">Words you learned and then missed, or keep missing. A word leaves this list once you get it right three times in a row.</p>
+      <div>${slips.slice(0,40).map(chip).join('')}${slips.length>40?` <span class="muted small">and ${slips.length-40} more</span>`:''}</div>
+      <div class="flash-actions"><button class="btn" onclick="deckKind='slip';save('gre-deck','slip');tab('cards')">Drill these words</button></div>`
+      :`<div class="empty">Nothing is slipping. Words you learn and later miss will show up here.</div>`}
+
+    <div class="section-h">History</div>
+    <div class="legend"><span><span class="wchip recent">word</span>Recent</span><span><span class="wchip steady">word</span>Steady</span><span><span class="wchip long">word</span>Long-term</span><span><span class="wchip slip">word</span>Slipping</span></div>
+    <div class="entry-list">
+      ${dayList.length||earlier.length?dayList.slice(0,histMax).map(i=>{
+        const ws=byDay[i]?[...byDay[i]].sort():[];
+        return `<div class="hday"><div class="hd"><b>${i===t?'Today':i===t-1?'Yesterday':fmtDate(i,{weekday:'short',year:i<t-300?'numeric':undefined})}</b><span>${dayStats(days[i])}</span></div>
+          <div class="hw">${ws.length?`<span class="muted small">${plural(ws.length,'word')} learned: </span>${ws.map(chip).join('')}`:'<span class="none">Practice only</span>'}</div></div>`;
+      }).join('')+(dayList.length>histMax?'':earlier.length?`<div class="hday"><div class="hd"><b>Before the record began</b><span>${plural(earlier.length,'word')}</span></div><div class="hw">${earlier.slice(0,60).map(chip).join('')}${earlier.length>60?` <span class="muted small">and ${earlier.length-60} more</span>`:''}</div></div>`:'')
+      :'<div class="empty">Your history starts when you finish your first words on the Today tab, or tick a word you know in Browse.</div>'}
+    </div>
+    ${dayList.length>histMax?`<button class="btn secondary more" onclick="histMax+=14;renderRecord()">Show more days</button>`:''}
+
+    <div class="section-h">Keep your record safe</div>
+    <p class="muted small" style="text-align:center;margin:0">Your progress is saved in this browser only. Save a backup every week or two, and use it to move your progress between your phone and laptop.${lastBackup!=null?` Last backup: ${fmtDate(lastBackup)}.`:''}</p>
+    <div class="flash-actions"><button class="btn" onclick="backup()">Save backup</button><label class="btn secondary file-btn">Restore<input type="file" accept=".json,application/json" onchange="restore(this)"></label></div>`;
+
+  document.querySelectorAll('#hm i[data-d]').forEach(c=>{
+    const show=()=>{document.getElementById('hmInfo').textContent=c.title;};
+    c.onclick=show;c.onmouseenter=show;
+  });
+}
+function showWord(w){
+  const g=GRE_BY[w];if(!g)return;
+  const st=stats[w]||{},srs=srsState(),s=srs[w],t=todayIndex(),[cls,lab]=strength(w,srs);
+  const next=s?(s.d<=t?'due today':`${fmtDate(s.d)} (in ${plural(s.d-t,'day')})`):'not scheduled';
+  document.getElementById('wm').innerHTML=`
+    <div class="kicker">${g[5]===2?'Advanced list':GRE_BASE.has(w)?'Core list':'Your own word'}</div>
+    <h2>${esc(w)} <span class="muted" style="font:italic 400 1rem var(--serif)">${esc(g[1])}</span></h2>
+    <p style="margin:0">${esc(g[2])}</p>${g[3]?`<p class="muted" style="margin:4px 0 0"><i>“${esc(g[3])}”</i></p>`:''}
+    <dl class="kv">
+      <dt>Strength</dt><dd><span class="wchip ${cls}" style="cursor:default;margin:0">${lab}</span></dd>
+      ${st.f!=null?`<dt>First met</dt><dd>${fmtDate(st.f)}</dd>`:''}
+      ${st.l!=null?`<dt>Learned</dt><dd>${fmtDate(st.l)}${st.k!=null?' (ticked)':''}</dd>`:''}
+      <dt>Answers</dt><dd>${st.r?`${st.c||0} right, ${st.m||0} wrong`:'none yet'}</dd>
+      ${st.last!=null?`<dt>Last checked</dt><dd>${fmtDate(st.last)}</dd>`:''}
+      <dt>Next review</dt><dd>${next}</dd>
+    </dl>
+    ${notes[w]?`<div class="note-box"><div class="kicker" style="color:var(--green)">Your sentence</div>${esc(notes[w])}</div>`:''}
+    <div class="flash-actions"><button class="btn secondary" onclick="speak(${js(w)})">Hear it</button><a class="btn" href="dictionary.html?w=${encodeURIComponent(w)}" style="text-decoration:none">Dictionary</a></div>`;
+  openModal('wordModal');
+}
+function backup(){
+  save('wg-backup-day',todayIndex());
+  const data={};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BACKUP_KEYS.test(k))data[k]=localStorage.getItem(k);}
+  const blob=new Blob([JSON.stringify({app:'word-games',saved:new Date().toISOString(),data})],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=`word-games-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('Backup saved to your downloads',2200);renderRecord();
+}
+function restore(inp){
+  const f=inp.files[0];inp.value='';
+  if(!f)return;
+  f.text().then(txt=>{
+    let o=null;try{o=JSON.parse(txt);}catch(e){}
+    if(!o||o.app!=='word-games'||!o.data||typeof o.data!=='object')return toast('That file is not a Word Games backup',2500);
+    const when=new Date(o.saved).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    if(!confirm(`Restore the backup from ${when}? Your progress in this browser will be replaced by the backup.`))return;
+    Object.keys(localStorage).filter(k=>BACKUP_KEYS.test(k)).forEach(k=>localStorage.removeItem(k));
+    for(const k in o.data)if(BACKUP_KEYS.test(k)&&typeof o.data[k]==='string')localStorage.setItem(k,o.data[k]);
+    location.reload();
+  });
+}
+
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   if(current==='today'&&sq.length){
@@ -319,8 +736,8 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(current!=='quiz')return;
-  if(/^[1-4]$/.test(e.key)&&!answered){e.preventDefault();const b=document.querySelectorAll('#quiz .opt')[+e.key-1];b&&b.click();}
-  else if(e.key==='Enter'&&answered&&qi<QN){e.preventDefault();qi++;showQ();}
+  if(/^[1-4]$/.test(e.key)&&!answered){const b=document.querySelectorAll('#quiz .opt')[+e.key-1];if(b){e.preventDefault();b.click();}}
+  else if(e.key==='Enter'&&answered&&qi<QN){e.preventDefault();nextQ();}
 });
 
 updateMastery();

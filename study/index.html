@@ -36,7 +36,7 @@
   <div class="desk">
     <a href="gre.html">
       <div class="num">I</div>
-      <div><h3>GRE Words</h3><p><span id="greN">2,000</span> GRE words with meanings, examples and synonyms. A daily plan with spaced reviews, plus flashcards and quizzes.</p><div class="st" id="stGre"></div></div>
+      <div><h3>GRE Words</h3><p><span id="greN">4,000</span> GRE words with meanings, examples and synonyms. A daily plan with spaced reviews, a record of every word you learn, flashcards and quizzes.</p><div class="st" id="stGre"></div></div>
       <span class="go">Study →</span>
     </a>
     <a href="speaking.html">
@@ -63,10 +63,10 @@
 <script src="srs.js"></script>
 <script src="speaking-words.js"></script>
 <script>
-const box=load('gre-box',{}),mastered=GRE.filter(g=>(box[g[0]]||0)>=2).length;
+const box=load('gre-box',{}),greLearned=GRE.filter(g=>(box[g[0]]||0)>=2).length;
 const {rev,fresh,plan}=studyQueue(),todo=rev.length+fresh.length;
 document.getElementById('greN').textContent=GRE.length.toLocaleString('en-IN');
-document.getElementById('stGre').textContent=`${todo?`Today: ${rev.length} reviews, ${fresh.length} new`:'Today: done'} · ${mastered} of ${GRE.length} mastered${streakNow()?` · ${streakNow()}-day streak`:''}`;
+document.getElementById('stGre').textContent=`${todo?`Today: ${rev.length} reviews, ${fresh.length} new`:'Today: done'} · ${greLearned.toLocaleString('en-IN')} of ${GRE.length.toLocaleString('en-IN')} learned${streakNow()?` · ${streakNow()}-day streak`:''}`;
 const learned=load('speak-learned',[]),totalSpeak=SPEAK.reduce((a,c)=>a+c.items.length,0);
 document.getElementById('spN').textContent=totalSpeak;
 document.getElementById('stSpeak').textContent=`${learned.length} of ${totalSpeak} phrases learned`;
