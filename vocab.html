@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg">
+<meta name="theme-color" content="#f3eee2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1a17" media="(prefers-color-scheme: dark)">
 <title>Vocab Quiz · The Soumik Gazette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -22,6 +25,9 @@
   .opt.wrong{background:rgba(176,64,44,.14);box-shadow:inset 4px 0 0 var(--red);text-decoration:line-through}
   .opt:disabled{cursor:default}
   .opt kbd{color:var(--muted);font:700 .75rem var(--sans);margin-right:12px}
+  .q .sent{font:400 1.3rem/1.45 var(--serif)}
+  .q .sent b{display:inline-block;min-width:4.5em;border-bottom:2px solid var(--ink)}
+  .lvl-note{font:italic .95rem var(--serif);color:var(--muted);text-align:center;margin:-6px 0 14px}
   .result{text-align:center}
   .result h2{font:900 2rem var(--serif);margin:0}
   .result .big{font:900 4rem var(--serif)}
@@ -39,6 +45,12 @@
 <div class="ticker" id="ticker"></div>
 <main>
   <div class="card" id="game">
+    <div class="lens" id="lens"><span>Level</span>
+      <button data-l="everyday" onclick="pickLevel('everyday')">Everyday</button>
+      <button data-l="gre" onclick="pickLevel('gre')">GRE</button>
+      <button data-l="adv" onclick="pickLevel('adv')">Advanced</button>
+    </div>
+    <div class="lvl-note" id="lvlNote"></div>
     <div class="top"><span id="prog"></span><span>✓ <span id="score">0</span></span></div>
     <div class="bar"><div id="barFill"></div></div>
     <div class="q" id="q"></div>
@@ -46,47 +58,115 @@
     <div class="word-def" id="after"></div>
   </div>
   <div class="card result" id="result" style="display:none"></div>
-  <p class="hint-line">Keys 1 to 4 to answer, Enter for the next question.</p>
+  <p class="hint-line" id="keysLine">Keys 1 to 4 to answer, Enter for the next question.</p>
 </main>
 <script src="js/common.js"></script>
 <script src="js/vocab.js"></script>
 <script>
 const ROUND=10;
-let qs,idx,score,missed,answered;
+const LEVELS={
+  everyday:{note:'Everyday words. Four choices, with look-alike words and fill-in-the-blank sentences.',opts:4,pts:6,sfx:''},
+  gre:{note:'GRE core words. Five choices, as in the real test.',opts:5,pts:8,sfx:'-gre'},
+  adv:{note:'Advanced GRE words. Five choices, as in the real test.',opts:5,pts:10,sfx:'-adv'},
+};
+let level=load('vocab-level','everyday');if(!LEVELS[level])level='everyday';
+let qs,idx,score,missed,answered,BANK=VOCAB,greReady=typeof GRE!=='undefined';
+const K=k=>'vocab-'+k+LEVELS[level].sfx;
+function needGRE(cb){
+  if(greReady)return cb();
+  document.getElementById('q').innerHTML='<div class="muted">Loading words…</div>';document.getElementById('opts').innerHTML='';
+  const sc=document.createElement('script');sc.src='study/gre-words.js';
+  sc.onload=()=>{greReady=true;cb();};
+  sc.onerror=()=>toast('Could not load the GRE words. Check your connection.',2500);
+  document.head.appendChild(sc);
+}
+function pickLevel(l){level=l;save('vocab-level',l);start();}
+function stemOf(w){return w.slice(0,Math.max(3,w.length-3));}
+function blankOut(v){
+  if(!v[3]||v[3].split(/\s+/).length<6)return null;
+  const st=stemOf(v[0]).toLowerCase();
+  let hit=false;
+  const out=v[3].split(/(\s+)/).map(tok=>{
+    if(!hit&&tok.toLowerCase().replace(/[^a-z-]/g,'').startsWith(st)){hit=true;return tok.replace(/[A-Za-z-]+/,'<b>&nbsp;</b>');}
+    return esc(tok);
+  }).join('');
+  return hit?out:null;
+}
+function lookAlike(a,b){
+  let p=0;while(p<a.length&&a[p]===b[p])p++;
+  let s=0;for(let i=1;i<=Math.min(a.length,b.length);i++){if(a[a.length-i]===b[b.length-i])s++;else break;}
+  return p*2+Math.min(s,3)+(Math.abs(a.length-b.length)<=1?1:0);
+}
 function chooseWords(){
-  const review=load('vocab-review',[]),seen=load('vocab-seen',[]);
-  const byName=Object.fromEntries(VOCAB.map(v=>[v[0],v]));
+  const review=load(K('review'),[]),seen=load(K('seen'),[]);
+  const byName=Object.fromEntries(BANK.map(v=>[v[0],v]));
   const rev=shuffle(review.filter(w=>byName[w])).slice(0,4).map(w=>byName[w]);
-  let fresh=shuffle(VOCAB.filter(v=>!seen.includes(v[0])&&!rev.includes(v)));
-  if(fresh.length<ROUND-rev.length){save('vocab-seen',[]);fresh=fresh.concat(shuffle(VOCAB.filter(v=>!fresh.includes(v)&&!rev.includes(v))));}
+  let fresh=shuffle(BANK.filter(v=>!seen.includes(v[0])&&!rev.includes(v)));
+  if(fresh.length<ROUND-rev.length){save(K('seen'),[]);fresh=fresh.concat(shuffle(BANK.filter(v=>!fresh.includes(v)&&!rev.includes(v))));}
   return shuffle(rev.concat(fresh.slice(0,ROUND-rev.length)));
 }
 function start(){
-  const reviewNow=load('vocab-review',[]);
-  qs=chooseWords().map(v=>({v,type:Math.random()<.5?'meaning':'word',review:reviewNow.includes(v[0])}));
-  idx=0;score=0;missed=[];
-  document.getElementById('game').style.display='';document.getElementById('result').style.display='none';
-  show();
+  document.querySelectorAll('#lens button').forEach(b=>b.classList.toggle('on',b.dataset.l===level));
+  document.getElementById('lvlNote').textContent=LEVELS[level].note;
+  document.getElementById('keysLine').textContent=`Keys 1 to ${LEVELS[level].opts} to answer, Enter for the next question.`;
+  const go=()=>{
+    BANK=level==='everyday'?VOCAB:GRE.filter(g=>(level==='adv')===(g[5]===2)&&/^[a-z-]+$/.test(g[0]));
+    const reviewNow=load(K('review'),[]);
+    qs=chooseWords().map(v=>{
+      const types=['meaning','word','word'];
+      if(blankOut(v))types.push('blank','blank');
+      if(v[4]&&v[4].length&&level!=='everyday')types.push('syn');
+      return {v,type:types[Math.floor(Math.random()*types.length)],review:reviewNow.includes(v[0])};
+    });
+    idx=0;score=0;missed=[];
+    document.getElementById('game').style.display='';document.getElementById('result').style.display='none';
+    show();
+  };
+  if(level==='everyday')go();else needGRE(go);
+}
+function distractors(v,type,n){
+  const same=BANK.filter(x=>x!==v&&x[1]===v[1]&&x[0]!==v[0]&&!(v[4]||[]).includes(x[0])&&!(x[4]||[]).includes(v[0]));
+  if(type==='word'||type==='blank'){
+    const ranked=same.map(x=>[lookAlike(v[0],x[0])+Math.random()*1.5,x]).sort((a,b)=>b[0]-a[0]).map(r=>r[1]);
+    const close=ranked.slice(0,Math.max(n*3,12));
+    return shuffle(close).slice(0,n);
+  }
+  if(type==='syn'){
+    const pool=shuffle(same.filter(x=>x[4]&&x[4].length&&!x[4].some(y=>(v[4]||[]).includes(y))));
+    return pool.slice(0,n);
+  }
+  return shuffle(same).slice(0,n);
 }
 function show(){
   if(idx>=ROUND)return showResult();
   answered=false;
-  const {v,type}=qs[idx];
+  const {v,type}=qs[idx],n=LEVELS[level].opts-1;
   document.getElementById('prog').textContent=`Question ${idx+1} / ${ROUND}`;
   document.getElementById('score').textContent=score;
   document.getElementById('barFill').style.width=(100*idx/ROUND)+'%';
   document.getElementById('after').innerHTML='';
-  const same=shuffle(VOCAB.filter(x=>x!==v&&x[1]===v[1])),other=shuffle(VOCAB.filter(x=>x!==v&&x[1]!==v[1]));
-  const opts=shuffle([v,...same.concat(other).slice(0,3)]);
+  const others=distractors(v,type,n);
+  const tag=qs[idx].review?' · You missed this one before':'';
   const q=document.getElementById('q');
-  const tag=qs[idx].review?' · Review: you missed this one before':'';
-  if(type==='meaning') q.innerHTML=`<small>What does this word mean?${tag}</small><div class="w">${v[0]}</div><span class="muted">${v[1]}</span>`;
-  else q.innerHTML=`<small>Which word means…${tag}</small><div class="m">${v[2]}</div>`;
+  let opts;
+  if(type==='meaning'){
+    q.innerHTML=`<small>What does this word mean?${tag}</small><div class="w">${esc(v[0])}</div><span class="muted">${esc(v[1])}</span>`;
+    opts=shuffle([v,...others]).map(o=>[o===v,esc(o[2])]);
+  }else if(type==='word'){
+    q.innerHTML=`<small>Which word means…${tag}</small><div class="m">${esc(v[2])}</div>`;
+    opts=shuffle([v,...others]).map(o=>[o===v,`<b>${esc(o[0])}</b>`]);
+  }else if(type==='blank'){
+    q.innerHTML=`<small>Which word fits the gap?${tag}</small><div class="sent">${blankOut(v)}</div>`;
+    opts=shuffle([v,...others]).map(o=>[o===v,`<b>${esc(o[0])}</b>`]);
+  }else{
+    q.innerHTML=`<small>Which is closest in meaning to…${tag}</small><div class="w">${esc(v[0])}</div><span class="muted">${esc(v[1])}</span>`;
+    opts=shuffle([[true,esc(v[4][0])],...others.map(o=>[false,esc(o[4][0])])]);
+  }
   const box=document.getElementById('opts');box.innerHTML='';
-  opts.forEach((o,i)=>{
+  opts.forEach(([ok,html],i)=>{
     const b=document.createElement('button');b.className='opt';
-    b.innerHTML=`<kbd>${i+1}</kbd>`+(type==='meaning'?o[2]:`<b>${o[0]}</b>`);
-    b.onclick=()=>choose(b,o===v);b.dataset.ok=o===v?'1':'';
+    b.innerHTML=`<kbd>${i+1}</kbd>${html}`;
+    b.onclick=()=>choose(b,ok);b.dataset.ok=ok?'1':'';
     box.appendChild(b);
   });
 }
@@ -95,28 +175,29 @@ function choose(btn,ok){
   const v=qs[idx].v;
   document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.ok)b.classList.add('right');});
   if(ok){score++;toast('Correct!');}else{btn.classList.add('wrong');missed.push(v);}
-  let review=load('vocab-review',[]);
+  let review=load(K('review'),[]);
   if(ok)review=review.filter(w=>w!==v[0]);else if(!review.includes(v[0]))review.push(v[0]);
-  save('vocab-review',review);
-  const seen=load('vocab-seen',[]);if(!seen.includes(v[0])){seen.push(v[0]);save('vocab-seen',seen);}
+  save(K('review'),review);
+  const seen=load(K('seen'),[]);if(!seen.includes(v[0])){seen.push(v[0]);save(K('seen'),seen);}
   document.getElementById('score').textContent=score;
-  document.getElementById('after').innerHTML=`<b>${v[0]}</b> <span class="muted">(${v[1]})</span>: ${v[2]}<br><i>“${v[3]}”</i><br><br><button class="btn" onclick="idx++;show()">${idx+1<ROUND?'Next →':'See results'}</button>`;
+  document.getElementById('after').innerHTML=`<b>${esc(v[0])}</b> <span class="muted">(${esc(v[1])})</span>: ${esc(v[2])}${v[3]?`<br><i>“${esc(v[3])}”</i>`:''}${v[4]&&v[4].length?`<br><span class="muted">Similar: ${v[4].map(esc).join(', ')}</span>`:''}<br><br><button class="btn" onclick="idx++;show()">${idx+1<ROUND?'Next →':'See results'}</button>`;
 }
 function showResult(){
   document.getElementById('game').style.display='none';
   const r=document.getElementById('result');r.style.display='';
-  const best=Math.max(load('vocab-best',0),score);save('vocab-best',best);
-  addPoints(score*6,'quiz complete');
-  const learned=load('vocab-learned',[]);
+  const best=Math.max(load(K('best'),0),score);save(K('best'),best);
+  const pts=score*LEVELS[level].pts;
+  addPoints(pts,'quiz complete');
+  const learned=load(K('learned'),[]);
   qs.forEach(q=>{if(!missed.includes(q.v)&&!learned.includes(q.v[0]))learned.push(q.v[0]);});
-  save('vocab-learned',learned);
-  r.innerHTML=`<h2>Quiz complete</h2><div class="big">${score}/${ROUND}</div><div class="earned" style="border:1.5px dashed var(--ink);padding:8px;font:700 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase">+${score*6} points earned</div><p class="muted">best ${best}/${ROUND} · ${learned.length} of ${VOCAB.length} words answered correctly so far</p>`+
-    (missed.length?`<div class="missed"><h3>Words to review</h3>${missed.map(w=>`<div><b>${w[0]}</b> <span class="muted">(${w[1]})</span>: ${w[2]}<br><i class="muted">${w[3]}</i></div>`).join('')}</div>`:'<p>Perfect score!</p>')+
+  save(K('learned'),learned);
+  r.innerHTML=`<h2>Quiz complete</h2><div class="big">${score}/${ROUND}</div><div class="earned" style="border:1.5px dashed var(--ink);padding:8px;font:700 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase">+${pts} points earned</div><p class="muted">best ${best}/${ROUND} · ${learned.length} of ${BANK.length} words answered correctly so far</p>`+
+    (missed.length?`<div class="missed"><h3>Words to review</h3>${missed.map(w=>`<div><b>${esc(w[0])}</b> <span class="muted">(${esc(w[1])})</span>: ${esc(w[2])}${w[3]?`<br><i class="muted">${esc(w[3])}</i>`:''}</div>`).join('')}</div>`:'<p>Perfect score.</p>')+
     `<br><button class="btn" onclick="start()">Play again</button>`;
 }
 document.addEventListener('keydown',e=>{
   if(document.getElementById('game').style.display==='none'){if(e.key==='Enter')start();return;}
-  if(/^[1-4]$/.test(e.key)&&!answered){const b=document.querySelectorAll('.opt')[+e.key-1];b&&b.click();}
+  if(/^[1-5]$/.test(e.key)&&!answered){const b=document.querySelectorAll('.opt')[+e.key-1];b&&b.click();}
   else if(e.key==='Enter'&&answered){e.preventDefault();idx++;show();}
 });
 start();

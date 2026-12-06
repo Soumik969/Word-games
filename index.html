@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg">
+<meta name="theme-color" content="#f3eee2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1a17" media="(prefers-color-scheme: dark)">
 <title>The Soumik Gazette · Word Games</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -26,7 +29,7 @@
   .todo span{font:600 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:right}
   .todo .ok{color:var(--green)}
 
-  .wotd{border:2px solid var(--ink);padding:14px 16px;align-self:start;position:relative;background:var(--paper)}
+  .wotd{border:2px solid var(--ink);padding:14px 16px;align-self:start;position:relative;background-color:var(--paper);background-image:var(--bg-img);background-size:var(--bg-size);background-blend-mode:var(--bg-blend);background-position:71% 13%}
   .wotd::after{content:"";position:absolute;inset:5px;border:1px solid var(--ink);pointer-events:none}
   .side-col{display:flex;flex-direction:column;gap:18px;align-self:start}
   .rk-name{font:900 1.5rem/1.1 var(--serif);margin-top:8px}
@@ -44,7 +47,11 @@
 
   .games{display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid var(--ink)}
   @media (max-width:1000px) and (min-width:761px){.games{grid-template-columns:repeat(2,1fr)}.game:nth-child(2){border-right:0}.game:nth-child(-n+2){border-bottom:1px solid var(--line)}}
-  .game{padding:16px 18px 18px;text-decoration:none;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+  .game{padding:16px 18px 18px;text-decoration:none;display:flex;flex-direction:column;border-right:1px solid var(--line);position:relative}
+  .stamp{position:absolute;top:44px;right:14px;transform:rotate(-12deg);border:2.5px solid var(--accent);color:var(--accent);font:800 .78rem var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:4px 9px;border-radius:3px;opacity:.85;mix-blend-mode:multiply;pointer-events:none;box-shadow:inset 0 0 0 1px var(--accent)}
+  body.night .stamp{mix-blend-mode:normal}
+  @media (prefers-color-scheme:dark){body:not(.day) .stamp{mix-blend-mode:normal}}
+  .refdesk{position:relative}
   .game:last-child{border-right:0}
   .game .art{height:92px;display:flex;align-items:center;justify-content:center;margin:12px 0 6px}
   .game h3{font:900 1.6rem/1.05 var(--serif);margin:4px 0 6px}
@@ -127,7 +134,7 @@
 
   <div class="section">Today's Puzzles</div>
   <div class="games">
-    <a class="game" href="wordle.html">
+    <a class="game" href="wordle.html" id="cardWordle">
       <span class="kicker">Puzzle No. 1 · Daily</span>
       <div class="art"><div class="mini"><b class="x">G</b><b class="y">U</b><b class="g">E</b><b class="x">S</b><b class="g">S</b></div></div>
       <h3>Wordle</h3>
@@ -142,7 +149,7 @@
         <b style="left:88px;top:26px;transform:rotate(-4deg)">O</b><b style="left:130px;top:8px;transform:rotate(11deg)">W</b>
       </div></div>
       <h3>Word Scramble</h3>
-      <p>Put the letters back in order, using the definition as a clue. Easy, Medium or Hard.</p>
+      <p>Put the letters back in order, using the definition as a clue. Hard and Expert use GRE words with extra letters mixed in.</p>
       <div class="st" id="stScramble"></div>
       <span class="go">Unscramble</span>
     </a>
@@ -150,7 +157,7 @@
       <span class="kicker">Puzzle No. 3 · Vocabulary</span>
       <div class="art"><div class="entry"><b>lu·cid</b> <i>adj.</i><div>clear and easy to understand.</div></div></div>
       <h3>Vocab Quiz</h3>
-      <p>Ten words, four meanings each. After each answer you see the word used in a sentence.</p>
+      <p>Ten questions: meanings, look-alike words, fill-in-the-blank sentences and synonyms. Everyday, GRE and Advanced levels.</p>
       <div class="st" id="stVocab"></div>
       <span class="go">Take the quiz</span>
     </a>
@@ -169,7 +176,7 @@
   </div>
 
   <div class="section">The Reference Desk</div>
-  <a class="refdesk" href="study/">
+  <a class="refdesk" href="study/" id="cardDesk">
     <div><span class="kicker">Study</span><h3>GRE words, speaking and a full dictionary</h3>
     <p>About 4,000 GRE words with a daily review plan and a record of what you have learned, 460 speaking phrases, and a dictionary.</p></div>
     <span class="go">Open the desk</span>
@@ -240,9 +247,16 @@ document.getElementById('rkName').textContent=N;
 document.getElementById('rkTitle').textContent=`Rank ${rk.n}: ${rk.title}`;
 document.getElementById('rkBar').style.width=rk.pct+'%';
 document.getElementById('rkMeta').innerHTML=`<span>${wal.points} pts to spend</span><span>${rk.next?rk.toNext+' XP to '+rk.next:'Top rank!'}</span>`;
-const sb=load('scramble-best',null),vb=load('vocab-best',null),vl=load('vocab-learned',[]);
-document.getElementById('stScramble').textContent=sb==null?'Not yet attempted':`Best round: ${sb} / 100`;
-document.getElementById('stVocab').textContent=vb==null?'Not yet attempted':`Best: ${vb}/10 · ${vl.length} words mastered`;
+const sBand=load('scramble-band','easy'),sMax={easy:100,medium:150,hard:200,expert:300}[sBand]||100;
+const sb=load('scramble-best-'+sBand,sBand==='easy'||sBand==='medium'?load('scramble-best',null):null);
+document.getElementById('stScramble').textContent=sb==null?`${sBand} · not yet attempted`:`${sBand} · best round ${sb} / ${sMax}`;
+const vLevel=load('vocab-level','everyday'),vSfx={everyday:'',gre:'-gre',adv:'-adv'}[vLevel]||'';
+const vb=load('vocab-best'+vSfx,null),vl=load('vocab-learned'+vSfx,[]);
+const vName={everyday:'Everyday',gre:'GRE',adv:'Advanced'}[vLevel]||'Everyday';
+document.getElementById('stVocab').textContent=vb==null?`${vName} · not yet attempted`:`${vName} · best ${vb}/10 · ${vl.length} words right so far`;
+function stamp(id,text){document.getElementById(id).insertAdjacentHTML('beforeend',`<span class="stamp">${text}</span>`);}
+if(wlState&&wlState.day===day&&wlState.status==='won')stamp('cardWordle','Solved');
+if(planToday&&planToday.complete&&!(greRev+greNew))stamp('cardDesk','Done today');
 </script>
 </body>
 </html>

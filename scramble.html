@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<link rel="icon" href="favicon.svg">
+<meta name="theme-color" content="#f3eee2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1a17" media="(prefers-color-scheme: dark)">
 <title>Word Scramble · The Soumik Gazette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -24,6 +27,13 @@
   .pool .lt:hover{transform:translate(-1px,-1px)}
   .pool .lt:nth-child(odd){rotate:-3deg}.pool .lt:nth-child(3n){rotate:4deg}
   .pool .lt.used{visibility:hidden}
+  .pool{flex-wrap:wrap;row-gap:10px}
+  .pool .lt{flex:0 0 42px;height:48px;aspect-ratio:auto}
+  .slots.long{gap:3px}
+  .band-note{font:italic .95rem var(--serif);color:var(--muted);text-align:center;margin:-6px 0 12px}
+  .timer.low{color:var(--accent)}
+  @media (max-width:420px){.pool .lt{flex-basis:36px;height:42px}}
+  @media (max-width:380px){#lens>span{display:none}}
   .slot-wrap{position:relative;width:100%}
   #kb{position:absolute;inset:-8px 0;width:100%;height:calc(100% + 16px);opacity:0;border:0;padding:0;margin:0;font-size:16px;background:transparent;color:transparent;caret-color:transparent;cursor:text;-webkit-tap-highlight-color:transparent}
   .slot-wrap.typing .slots .lt:not(.on):not(.hint){border-bottom-color:var(--ink)}
@@ -49,8 +59,10 @@
       <button data-b="easy" onclick="pickBand('easy')">Easy</button>
       <button data-b="medium" onclick="pickBand('medium')">Medium</button>
       <button data-b="hard" onclick="pickBand('hard')">Hard</button>
+      <button data-b="expert" onclick="pickBand('expert')">Expert</button>
     </div>
-    <div class="top"><span id="prog"></span><span>Score: <span id="score">0</span></span></div>
+    <div class="band-note" id="bandNote"></div>
+    <div class="top"><span id="prog"></span><span class="timer" id="timer"></span><span>Score: <span id="score">0</span></span></div>
     <div class="clue"><small id="pos"></small><span id="meaning"></span></div>
     <div class="slot-wrap">
       <div class="slots" id="slots"></div>
@@ -58,7 +70,7 @@
     </div>
     <div class="pool" id="pool"></div>
     <div class="actions">
-      <button class="btn secondary" onclick="useHint()">Hint (−5)</button>
+      <button class="btn secondary" id="hintBtn" onclick="useHint()">Hint</button>
       <button class="btn secondary" onclick="clearAll()">Clear</button>
       <button class="btn secondary" onclick="skip()">Give up</button>
     </div>
@@ -71,12 +83,33 @@
 <script src="js/vocab.js"></script>
 <script>
 const ROUND=10;
-let words,idx,score,missed,cur;
-const BANDS={easy:n=>n<=6,medium:n=>n>=7&&n<=8,hard:n=>n>=9};
+let words,idx,score,missed,cur,timerId=null;
+const BANDS={
+  easy:{note:'Everyday words, up to 6 letters.',per:10,decoys:0},
+  medium:{note:'Everyday words, 7 letters or more.',per:15,decoys:0},
+  hard:{note:'GRE words with 2 extra letters that do not belong.',per:20,decoys:2},
+  expert:{note:'Advanced GRE words with 3 extra letters, and 60 seconds a word.',per:30,decoys:3,secs:60},
+};
 let band=load('scramble-band','easy');if(!BANDS[band])band='easy';
+let greReady=typeof GRE!=='undefined';
+function needGRE(cb){
+  if(greReady)return cb();
+  document.getElementById('meaning').textContent='Loading words…';
+  const sc=document.createElement('script');sc.src='study/gre-words.js';
+  sc.onload=()=>{greReady=true;cb();};
+  sc.onerror=()=>toast('Could not load the GRE words. Check your connection.',2500);
+  document.head.appendChild(sc);
+}
+function poolFor(b){
+  if(b==='easy')return VOCAB.filter(v=>v[0].length<=6);
+  if(b==='medium')return VOCAB.filter(v=>v[0].length>=7);
+  const ok=g=>/^[a-z]+$/.test(g[0])&&g[3];
+  if(b==='hard')return GRE.filter(g=>ok(g)&&g[5]!==2&&g[0].length>=7&&g[0].length<=10);
+  return GRE.filter(g=>ok(g)&&g[5]===2&&g[0].length>=9&&g[0].length<=12);
+}
 function pickBand(b){band=b;save('scramble-band',b);start();}
 function chooseWords(){
-  const pool=VOCAB.filter(v=>BANDS[band](v[0].length));
+  const pool=poolFor(band);
   let seen=load('scramble-seen-'+band,[]);
   let fresh=shuffle(pool.filter(v=>!seen.includes(v[0])));
   if(fresh.length<ROUND){seen=[];fresh=fresh.concat(shuffle(pool.filter(v=>!fresh.includes(v))));}
@@ -86,26 +119,52 @@ function chooseWords(){
 }
 function start(){
   document.querySelectorAll('#lens button').forEach(x=>x.classList.toggle('on',x.dataset.b===band));
-  words=chooseWords();idx=0;score=0;missed=[];
-  document.getElementById('game').style.display='';document.getElementById('result').style.display='none';
-  next();
+  document.getElementById('bandNote').textContent=BANDS[band].note;
+  const go=()=>{
+    words=chooseWords();idx=0;score=0;missed=[];
+    document.getElementById('game').style.display='';document.getElementById('result').style.display='none';
+    next();
+  };
+  if(band==='hard'||band==='expert')needGRE(go);else go();
+}
+function stopTimer(){clearInterval(timerId);timerId=null;}
+function startTimer(){
+  stopTimer();
+  const el=document.getElementById('timer'),secs=BANDS[band].secs;
+  if(!secs){el.textContent='';return;}
+  const end=Date.now()+secs*1000;
+  const tick=()=>{
+    const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+    el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;el.classList.toggle('low',left<=10);
+    if(!left){stopTimer();if(!cur.done){toast('Out of time',1500);skip();}}
+  };
+  tick();timerId=setInterval(tick,250);
+}
+function decoysFor(word,n){
+  const bag='eeeeaaarrriiiooottnnsslcudpmhgbfywkv';
+  const out=[];
+  while(out.length<n)out.push(bag[Math.floor(Math.random()*bag.length)]);
+  return out;
 }
 function scrambleWord(w){let s;do{s=shuffle([...w]);}while(s.join('')===w&&w.length>1);return s;}
 function next(){
   if(idx>=ROUND)return showResult();
   const [word,pos,meaning]=words[idx];
-  cur={word,letters:scrambleWord(word),picked:[],hints:0,done:false};
+  const extra=decoysFor(word,BANDS[band].decoys);
+  cur={word,letters:extra.length?shuffle([...word,...extra]):scrambleWord(word),picked:[],hints:0,done:false};
   document.getElementById('prog').textContent=`Word ${idx+1} / ${ROUND}`;
   document.getElementById('pos').textContent=`${pos} · ${word.length} letters`;
   document.getElementById('meaning').textContent=meaning;
   document.getElementById('after').innerHTML='';
   document.getElementById('score').textContent=score;
-  draw();
+  document.getElementById('hintBtn').textContent=`Hint (−${hintCost()})`;
+  draw();startTimer();
 }
+function hintCost(){return Math.round(BANDS[band].per/2);}
 function draw(){
   if(kb.value!==guessText())kb.value=guessText();
   const slots=document.getElementById('slots'),pool=document.getElementById('pool');
-  slots.className='slots'+(cur.done&&cur.correct?' right':'');
+  slots.className='slots'+(cur.word.length>9?' long':'')+(cur.done&&cur.correct?' right':'');
   slots.innerHTML='';
   for(let i=0;i<cur.word.length;i++){
     const d=document.createElement('div');d.className='lt';
@@ -161,7 +220,7 @@ function check(){
   const guess=cur.picked.map(i=>cur.letters[i]).join('');
   if(guess===cur.word){
     cur.done=true;cur.correct=true;
-    const pts=Math.max(0,10-5*cur.hints);score+=pts;
+    const pts=Math.max(0,BANDS[band].per-hintCost()*cur.hints);score+=pts;
     toast(pts?`Correct! +${pts}`:'Correct!');
     reveal();
   } else {
@@ -170,23 +229,23 @@ function check(){
   }
 }
 function skip(){
-  if(cur.done)return next();
+  if(cur.done){idx++;return next();}
   cur.done=true;cur.correct=false;missed.push(words[idx]);
   cur.picked=[];const used=new Set();
   for(const ch of cur.word){const i=cur.letters.findIndex((c,k)=>c===ch&&!used.has(k));used.add(i);cur.picked.push(i);}
   draw();reveal();
 }
 function reveal(){
-  draw();document.getElementById('score').textContent=score;
+  stopTimer();draw();document.getElementById('score').textContent=score;
   const ex=words[idx][3];
-  document.getElementById('after').innerHTML=`<i>“${ex}”</i><br><br><button class="btn" onclick="idx++;next()">Next →</button>`;
+  document.getElementById('after').innerHTML=`${ex?`<i>“${esc(ex)}”</i><br><br>`:""}<button class="btn" onclick="idx++;next()">Next →</button>`;
 }
 function showResult(){
   document.getElementById('game').style.display='none';
   const r=document.getElementById('result');r.style.display='';
-  const best=Math.max(load('scramble-best',0),score);save('scramble-best',best);
+  const bk='scramble-best-'+band,best=Math.max(load(bk,0),score);save(bk,best);
   addPoints(score,'round complete');
-  r.innerHTML=`<h2>Round complete</h2><div class="big">${score}</div><p class="muted">out of ${ROUND*10} · best ${best}</p><div style="border:1.5px dashed var(--ink);padding:8px;font:700 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase">+${score} points earned</div>`+
+  r.innerHTML=`<h2>Round complete</h2><div class="big">${score}</div><p class="muted">out of ${ROUND*BANDS[band].per} · best on ${band} ${best}</p><div style="border:1.5px dashed var(--ink);padding:8px;font:700 .8rem var(--sans);letter-spacing:.1em;text-transform:uppercase">+${score} points earned</div>`+
     (missed.length?`<div class="missed"><h3>Words to review</h3>${missed.map(w=>`<div><b>${w[0]}</b> <span class="muted">(${w[1]})</span>: ${w[2]}<br><i class="muted">${w[3]}</i></div>`).join('')}</div>`:'<p>Perfect, no misses!</p>')+
     `<br><button class="btn" onclick="start()">Play again</button>`;
 }

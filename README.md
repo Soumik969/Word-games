@@ -3,8 +3,8 @@
 Free, ad-free word games to improve your English. It's plain HTML, CSS and JavaScript, with no build step, no trackers and no ads.
 
 - **Wordle**: guess the hidden 3- to 7-letter word (daily, 100 levels per length, or unlimited practice)
-- **Word Scramble**: unscramble a word using its meaning as a clue (Easy, Medium or Hard)
-- **Vocab Quiz**: match words and meanings, with example sentences; missed words come back for review
+- **Word Scramble**: unscramble a word using its meaning as a clue. Easy and Medium use everyday words; Hard uses GRE words with 2 extra letters mixed in; Expert uses advanced GRE words with 3 extra letters and 60 seconds a word
+- **Vocab Quiz**: meanings, look-alike words, fill-in-the-blank sentences and synonyms, at Everyday, GRE (5 choices) and Advanced levels; missed words come back for review
 - **Word Ladder**: change one letter at a time to turn one word into another (3, 4 or 5 letters). Ladders run from 4 to 15 steps, and the harder ones need detours. Every par is the true shortest route through everyday words.
 
 All games share a points system: earn points by solving puzzles, spend them on hints, and rise through 10 ranks. Wordle also has 100 levels from easy to hard.
