@@ -9,19 +9,20 @@
 <link rel="stylesheet" href="style.css">
 <style>
   main{padding-top:10px}
-  .modes{display:flex;gap:18px;margin-bottom:12px;align-items:center}
+  .modes{display:flex;gap:16px;margin-bottom:12px;align-items:center}
+  @media (max-width:380px){.modes{gap:10px}.modes button{letter-spacing:.08em}}
   .modes button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:4px 2px;cursor:pointer;font:700 .75rem var(--sans);letter-spacing:.14em;text-transform:uppercase}
   .modes button.on{color:var(--ink);border-bottom-color:var(--ink)}
 
   /* board size adapts to the free height (phone keyboard open, laptop screens) */
   #board{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));container-type:inline-size;gap:5px;width:min(330px,85vw);width:min(330px,85vw,calc((100dvh - var(--reserve,440px))*5/6));aspect-ratio:5/6}
-  body.desk{--reserve:330px}
-  body.phone-kb{--reserve:380px}
+  body{--reserve:380px}
+  body.desk{--reserve:250px}
+  body.phone-kb{--reserve:300px}
   /* while the phone keyboard is open, keep only the grid and the letter guide */
   body.phone-kb.typing{--reserve:140px}
-  body.phone-kb.typing :is(.mast,.ticker,.modes,.kb-switch,.lvl-link,.hints,.hint-strip,.tap-hint){display:none}
+  body.phone-kb.typing :is(.mast,.ticker,.modes,.kb-switch,.tap-hint){display:none}
   body.phone-kb.typing main{padding-top:8px;padding-bottom:6px}
-  body.phone-kb.typing .key{height:22px}
 
   .board-wrap{position:relative}
   #kb{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:16px;background:transparent;color:transparent;caret-color:transparent;cursor:text;-webkit-tap-highlight-color:transparent}
@@ -44,16 +45,20 @@
   @keyframes bounce{40%{transform:translateY(-20px)}}
 
   .lower{width:100%;display:flex;flex-direction:column;align-items:center;margin-top:auto}
-  #keyboard{width:100%;max-width:500px;margin-top:12px;user-select:none}
-  .krow{display:flex;gap:6px;margin-bottom:8px;justify-content:center}
-  .key{flex:1;height:56px;border:0;border-radius:3px;background:var(--key);color:var(--ink);font:700 1rem var(--sans);cursor:pointer;text-transform:uppercase;padding:0}
-  .key.wide{flex:1.5;font-size:.75rem}
-  .key.correct{background:var(--green);color:#fff}.key.present{background:var(--yellow);color:#fff}.key.absent{background:transparent;color:var(--muted);opacity:.45;box-shadow:inset 0 0 0 1px var(--line)}
+  #keyboard{width:100%;max-width:500px;margin-top:12px;user-select:none;padding:0 2px}
+  .krow{display:flex;gap:5px;margin-bottom:7px;justify-content:center}
+  .key{flex:1;height:54px;border:1px solid var(--line);border-bottom:3px solid var(--tile);border-radius:6px;background:var(--paper2);color:var(--ink);font:600 1.15rem var(--sans);cursor:pointer;text-transform:uppercase;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .05s}
+  .key:active{transform:translateY(2px);border-bottom-width:1px}
+  .key.wide{flex:1.55;font:800 .68rem var(--sans);letter-spacing:.1em;background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .key.correct{background:var(--green);color:#fff;border-color:#3a5e35}
+  .key.present{background:var(--yellow);color:#fff;border-color:#9a7a1a}
+  .key.absent{background:transparent;color:var(--muted);opacity:.38;border-color:var(--line);border-bottom-width:1px}
   .spacer{flex:.5}
   body.phone-kb #keyboard{max-width:340px;margin-top:8px}
   body.phone-kb .krow{gap:3px;margin-bottom:3px}
-  body.phone-kb .key{height:26px;font-size:.72rem;pointer-events:none}
+  body.phone-kb .key{height:26px;font-size:.72rem;pointer-events:none;border-bottom-width:1px;border-radius:3px}
   body.phone-kb .key.wide{display:none}
+  body.phone-kb.typing .key{height:22px}
   .kb-switch{margin-top:6px;opacity:.7}
   /* laptop: no on-screen keyboard, just an A–Z letter tracker */
   #alpha{display:none;flex-wrap:nowrap;justify-content:center;gap:3px;margin-top:14px}
@@ -62,8 +67,14 @@
   body.desk #keyboard,body.desk .kb-switch{display:none}
   body.desk #alpha{display:flex}
 
-  .hint-strip{font:italic .92rem var(--serif);color:var(--muted);text-align:center;min-height:1.2em;margin-top:8px}
-  .lvl-link{margin-top:4px}
+  .hint-pill{border:1.5px solid var(--ink)!important;border-radius:2px;padding:4px 9px!important;color:var(--ink)!important}
+  .hint-pill:disabled{opacity:.3;cursor:default}
+  .hopt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);padding:14px 4px;cursor:pointer;font-family:var(--serif)}
+  .hopt:last-child{border-bottom:1px solid var(--line)}
+  .hopt:hover{background:var(--paper2)}
+  .hopt b{display:block;font:900 1.15rem var(--serif)}
+  .hopt small{display:block;color:var(--muted);font-size:.9rem;margin-top:2px}
+  .hopt em{font:800 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;font-style:normal;white-space:nowrap;border:1.5px solid var(--ink);padding:5px 8px}
   .dist{margin:8px 0}
   .dist .bar{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:.85rem}
   .dist .bar span:last-child{background:var(--gray);color:#fff;font-weight:700;padding:1px 6px;text-align:right;min-width:20px}
@@ -95,18 +106,13 @@
     <button id="m-daily" onclick="setMode('daily')">Daily</button>
     <button id="m-levels" onclick="setMode('levels')">Levels</button>
     <button id="m-practice" onclick="setMode('practice')">Practice</button>
+    <button class="hint-pill" id="hintPill" onclick="openHints()">Hint</button>
   </div>
   <div class="board-wrap">
     <div id="board"></div>
     <form id="kbForm" autocomplete="off"><input id="kb" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="enter" aria-label="Type your guess"></form>
   </div>
   <div class="tap-hint" id="tapHint">Tap the grid to type with your keyboard</div>
-  <div class="hint-strip" id="hintStrip"></div>
-  <div class="hints">
-    <button class="hbtn" id="hReveal" onclick="hintReveal()">Reveal a letter<small>30 pts</small></button>
-    <button class="hbtn" id="hRemove" onclick="hintRemove()">Remove 3 letters<small>15 pts</small></button>
-  </div>
-  <button class="tbtn lvl-link" id="mapLink" onclick="showMap()">View level map</button>
   <div class="lower">
     <div id="alpha"></div>
     <div id="keyboard"></div>
@@ -138,6 +144,15 @@
   <h3>Guess distribution</h3>
   <div class="dist" id="dist"></div>
   <div class="end-actions" id="endActions"></div>
+  <p style="text-align:center;margin:14px 0 0"><button class="tbtn" id="mapLink" onclick="closeModal('stats');showMap()">View level map →</button></p>
+</div></div>
+
+<div class="modal-bg" id="hintModal"><div class="modal">
+  <button class="close">×</button>
+  <h2>Stuck?</h2>
+  <p class="muted" style="margin-top:0">You have <b id="hmPts"></b> points to spend.</p>
+  <button class="hopt" id="hReveal" onclick="hintReveal()"><span><b>Reveal a letter</b><small>Shows one correct letter in its spot</small></span><em>30 pts</em></button>
+  <button class="hopt" id="hRemove" onclick="hintRemove()"><span><b>Remove 3 letters</b><small>Fades out three letters that aren't in the word</small></span><em>15 pts</em></button>
 </div></div>
 
 <div class="modal-bg" id="mapModal"><div class="modal">
@@ -267,15 +282,16 @@ function renderKeyboard(){
     if(best[k.dataset.k])k.classList.add(best[k.dataset.k]);
   });
 }
+function openHints(){
+  if(busy||state.status!=='playing')return;
+  document.getElementById('hmPts').textContent=getWallet().points;
+  openModal('hintModal');
+}
 function renderHints(){
   const playing=state.status==='playing';
-  document.getElementById('hReveal').disabled=!playing||busy;
-  document.getElementById('hRemove').disabled=!playing||busy;
-  const strip=document.getElementById('hintStrip');
-  const parts=[];
-  if(state.revealed.length)parts.push('Revealed: '+state.revealed.slice().sort().map(i=>`letter ${i+1} is ${state.answer[i].toUpperCase()}`).join(', '));
-  if(state.removed.length)parts.push('Not in the word: '+state.removed.map(c=>c.toUpperCase()).join(' '));
-  strip.textContent=parts.join(' · ');
+  document.getElementById('hintPill').disabled=!playing||busy;
+  const used=state.revealed.length+(state.removed.length?1:0);
+  document.getElementById('hintPill').textContent=used?`Hint (${used})`:'Hint';
 }
 function renderSub(){
   const sub=document.getElementById('sub');
@@ -344,6 +360,7 @@ function hintReveal(){
   const open=[0,1,2,3,4].filter(i=>!known.has(i));
   if(open.length<=1)return toast('You already know enough letters!');
   if(!spendPoints(30))return;
+  closeModal('hintModal');
   const i=open[Math.floor(Math.random()*open.length)];
   state.revealed.push(i);saveState();render();
   toast(`Letter ${i+1} is ${state.answer[i].toUpperCase()}`);
@@ -354,6 +371,7 @@ function hintRemove(){
   const pool=[...'abcdefghijklmnopqrstuvwxyz'].filter(c=>!state.answer.includes(c)&&!best[c]);
   if(!pool.length)return toast('No more letters to remove');
   if(!spendPoints(15))return;
+  closeModal('hintModal');
   const pick=shuffle(pool).slice(0,3);
   state.removed.push(...pick);saveState();render();
   toast('Removed '+pick.map(c=>c.toUpperCase()).join(', '));
