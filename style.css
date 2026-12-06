@@ -83,3 +83,9 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
   .mast .back-txt{display:none}
   .mast .l{font-size:1rem}
 }
+
+/* small segmented picker (word length, difficulty) */
+.lens{display:flex;align-items:center;justify-content:center;gap:4px;margin:-4px 0 12px;font:700 .62rem var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);flex-wrap:wrap}
+.lens span{margin-right:6px}
+.lens button{min-width:28px;height:26px;border:1.5px solid var(--line);background:none;color:var(--ink);font:800 .74rem var(--sans);cursor:pointer;border-radius:2px;padding:0 7px;letter-spacing:.06em;text-transform:uppercase}
+.lens button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}

@@ -2,10 +2,10 @@
 
 Free, ad-free word games to improve your English. It's plain HTML, CSS and JavaScript, with no build step, no trackers and no ads.
 
-- **Wordle**: guess the 5-letter word in 6 tries (daily, 100 levels, or unlimited practice)
-- **Word Scramble**: unscramble a word using its meaning as a clue
-- **Vocab Quiz**: match words and meanings, with example sentences
-- **Word Ladder**: change one letter at a time to turn one word into another (100 levels)
+- **Wordle**: guess the hidden 3- to 7-letter word (daily, 100 levels per length, or unlimited practice)
+- **Word Scramble**: unscramble a word using its meaning as a clue (Easy, Medium or Hard)
+- **Vocab Quiz**: match words and meanings, with example sentences; missed words come back for review
+- **Word Ladder**: change one letter at a time to turn one word into another (3, 4 or 5 letters, 100 levels each)
 
 All games share a points system: earn points by solving puzzles, spend them on hints, and rise through 10 ranks. Wordle also has 100 levels from easy to hard.
 
@@ -18,5 +18,5 @@ Progress and stats are saved in your browser's localStorage.
 4. After about a minute the site is live at `https://<your-username>.github.io/word-games/`.
 
 ## Add more words
-- Wordle answers: `ANSWERS` in `js/wordle-words.js`
+- Wordle answers: `answers` in `js/words/w3.js` … `js/words/w7.js`
 - Vocabulary: add `["word","pos","meaning","example sentence"]` to `js/vocab.js`

@@ -13,15 +13,15 @@
   @media (max-width:380px){.modes{gap:10px}.modes button{letter-spacing:.08em}}
   .modes button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:4px 2px;cursor:pointer;font:700 .75rem var(--sans);letter-spacing:.14em;text-transform:uppercase}
   .modes button.on{color:var(--ink);border-bottom-color:var(--ink)}
+  body{--reserve:420px}
+  body.desk{--reserve:290px}
+  body.phone-kb{--reserve:340px}
 
   /* board size adapts to the free height (phone keyboard open, laptop screens) */
-  #board{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));container-type:inline-size;gap:5px;width:min(330px,85vw);width:min(330px,85vw,calc((100dvh - var(--reserve,440px))*5/6));aspect-ratio:5/6}
-  body{--reserve:380px}
-  body.desk{--reserve:250px}
-  body.phone-kb{--reserve:300px}
+  #board{--cols:5;--rows:6;display:grid;grid-template-rows:repeat(var(--rows),minmax(0,1fr));container-type:inline-size;gap:5px;width:min(calc(var(--cols)*66px),92vw);width:min(calc(var(--cols)*66px),92vw,calc((100dvh - var(--reserve,440px))*var(--cols)/var(--rows)));aspect-ratio:var(--cols)/var(--rows)}
   /* while the phone keyboard is open, keep only the grid and the letter guide */
   body.phone-kb.typing{--reserve:140px}
-  body.phone-kb.typing :is(.mast,.ticker,.modes,.kb-switch,.tap-hint){display:none}
+  body.phone-kb.typing :is(.mast,.ticker,.modes,.lens,.kb-switch,.tap-hint){display:none}
   body.phone-kb.typing main{padding-top:8px;padding-bottom:6px}
 
   .board-wrap{position:relative}
@@ -30,9 +30,9 @@
   .tap-hint{display:none;text-align:center;font:italic .9rem var(--serif);color:var(--muted);margin-top:8px}
   body.phone-kb .tap-hint.show{display:block}
 
-  .row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;min-height:0}
+  .row{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px;min-height:0}
   .row.shake{animation:shake .4s}
-  .tile{border:2px solid var(--tile);color:var(--ink);font-family:var(--sans);min-height:0;display:flex;align-items:center;justify-content:center;font-size:2rem;font-size:min(2rem,10cqw);font-weight:700;text-transform:uppercase;user-select:none;position:relative}
+  .tile{border:2px solid var(--tile);color:var(--ink);font-family:var(--sans);min-height:0;display:flex;align-items:center;justify-content:center;font-size:2rem;font-size:min(2rem,calc(52cqw / var(--cols)));font-weight:700;text-transform:uppercase;user-select:none;position:relative}
   .tile.filled{border-color:var(--ink);animation:pop .1s}
   .tile.flip{animation:flip .5s ease forwards}
   .tile.correct,.tile.present,.tile.absent{color:#fff;border-color:transparent}
@@ -108,6 +108,7 @@
     <button id="m-practice" onclick="setMode('practice')">Practice</button>
     <button class="hint-pill" id="hintPill" onclick="openHints()">Hint</button>
   </div>
+  <div class="lens" id="lens"><span>Letters</span></div>
   <div class="board-wrap">
     <div id="board"></div>
     <form id="kbForm" autocomplete="off"><input id="kb" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="enter" aria-label="Type your guess"></form>
@@ -123,7 +124,7 @@
 <div class="modal-bg" id="help"><div class="modal">
   <button class="close">×</button>
   <h2>How to play</h2>
-  <p>Guess the word in 6 tries. Each guess must be a real 5-letter word. Press Enter to submit.</p>
+  <p>Guess the hidden word. Pick a word length from <b>3</b> (beginner) to <b>7</b> (expert). Short words give 6 tries, 6-letter words 7 tries and 7-letter words 8 tries. Each guess must be a real word. Press Enter to submit.</p>
   <div class="ex"><div class="tile correct">W</div><div class="tile">E</div><div class="tile">A</div><div class="tile">R</div><div class="tile">Y</div></div>
   <p class="muted"><b>W</b> is in the word and in the right spot.</p>
   <div class="ex"><div class="tile">P</div><div class="tile present">I</div><div class="tile">L</div><div class="tile">L</div><div class="tile">S</div></div>
@@ -163,7 +164,7 @@
 </div></div>
 
 <script src="js/common.js"></script>
-<script src="js/wordle-words.js"></script>
+<script>const WORDS={};</script>
 <script>
 function seededOrder(arr,seed){
   const a=arr.slice();let s=seed;
@@ -172,14 +173,37 @@ function seededOrder(arr,seed){
   return a;
 }
 // Daily: a fixed shuffled order, so everyone gets the same word on the same day
-const DAILY_ORDER=seededOrder(ANSWERS,20260101);
+const LENGTHS=[3,4,5,6,7];
+let LEN=load('wordle-len',5);if(!LENGTHS.includes(LEN))LEN=5;
+const ROWS_FOR={3:6,4:6,5:6,6:7,7:8},MULT={3:.6,4:.8,5:1,6:1.25,7:1.5};
+let ROWS=ROWS_FOR[LEN],ANSWERS=[],ALLOWED=new Set(),SORTED=[];
+const sfx=()=>LEN===5?'':'-'+LEN;  // 5 letters keeps the original save keys
+function loadWords(L,cb){
+  if(WORDS[L])return cb();
+  const sc=document.createElement('script');sc.src=`js/words/w${L}.js`;
+  sc.onload=cb;sc.onerror=()=>toast('Could not load words. Check your connection.',3000);
+  document.head.appendChild(sc);
+}
+function useLength(L){
+  LEN=L;ROWS=ROWS_FOR[L];ANSWERS=WORDS[L].answers;ALLOWED=WORDS[L].allowed;
+  SORTED=ANSWERS.slice().sort((a,b)=>difficulty(a)-difficulty(b)||(a<b?-1:1));
+  board.style.setProperty('--cols',L);board.style.setProperty('--rows',ROWS);
+  document.querySelectorAll('#lens button').forEach(b=>b.classList.toggle('on',+b.dataset.l===L));
+}
+function pickLength(L){
+  if(busy||L===LEN)return;
+  save('wordle-len',L);
+  loadWords(L,()=>{useLength(L);setMode(mode);});
+}
 const dayNum=todayIndex();
-const dailyWord=DAILY_ORDER[((dayNum%DAILY_ORDER.length)+DAILY_ORDER.length)%DAILY_ORDER.length];
+function dailyWord(){
+  const order=seededOrder(ANSWERS.slice().sort(),20260101+(LEN===5?0:LEN*1000));
+  return order[((dayNum%order.length)+order.length)%order.length];
+}
 
 // Levels: words sorted from easy (common letters, no repeats) to hard (rare or repeated letters)
 const FREQ='etaoinsrhldcumfpgwybvkxjqz';
-function difficulty(w){const u=new Set(w);let s=0;for(const c of u)s+=FREQ.indexOf(c);return s+(5-u.size)*14;}
-const SORTED=ANSWERS.slice().sort((a,b)=>difficulty(a)-difficulty(b)||(a<b?-1:1));
+function difficulty(w){const u=new Set(w);let s=0;for(const c of u)s+=FREQ.indexOf(c);return s/u.size*5+(w.length-u.size)*14;}
 const NLEVELS=100;
 const CHAPTERS=['The Basics','Warming Up','Getting Tricky','Mixed Bag','Double Trouble','Sharp Mind','Rare Letters','Wordsmith','Master Class','Legend'];
 function levelBand(L){
@@ -187,7 +211,7 @@ function levelBand(L){
   return seededOrder(band,L*7919);
 }
 function chapterOf(L){return Math.ceil(L/10);}
-function getLv(){return load('wordle-levels',{level:1,attempt:0,stars:{}});}
+function getLv(){return load('wordle-levels'+sfx(),{level:1,attempt:0,stars:{}});}
 
 let mode=load('wordle-mode','daily');
 if(!['daily','levels','practice'].includes(mode))mode='daily';
@@ -197,7 +221,7 @@ let busy=false;
 
 function freshState(){
   const base={guesses:[],status:'playing',revealed:[],removed:[]};
-  if(mode==='daily') return {...base,answer:dailyWord,day:dayNum};
+  if(mode==='daily') return {...base,answer:dailyWord(),day:dayNum};
   if(mode==='levels'){
     const lv=getLv(),L=Math.min(lv.level,NLEVELS),band=levelBand(L);
     return {...base,answer:band[lv.attempt%band.length],level:L};
@@ -205,18 +229,18 @@ function freshState(){
   return {...base,answer:ANSWERS[Math.floor(Math.random()*ANSWERS.length)]};
 }
 function loadState(){
-  const s=load('wordle-state-'+mode,null);
+  const s=load('wordle-state-'+mode+sfx(),null);
   if(!s||(mode==='daily'&&s.day!==dayNum))return freshState();
   if(mode==='levels'&&s.status==='playing'&&s.level!==Math.min(getLv().level,NLEVELS))return freshState();
   s.revealed=s.revealed||[];s.removed=s.removed||[];
   return s;
 }
-function saveState(){save('wordle-state-'+mode,state);}
+function saveState(){save('wordle-state-'+mode+sfx(),state);}
 
 function score(guess,answer){
-  const res=Array(5).fill('absent'),counts={};
-  for(let i=0;i<5;i++){ if(guess[i]===answer[i]) res[i]='correct'; else counts[answer[i]]=(counts[answer[i]]||0)+1; }
-  for(let i=0;i<5;i++){ if(res[i]!=='correct' && counts[guess[i]]>0){res[i]='present';counts[guess[i]]--;} }
+  const n=answer.length,res=Array(n).fill('absent'),counts={};
+  for(let i=0;i<n;i++){ if(guess[i]===answer[i]) res[i]='correct'; else counts[answer[i]]=(counts[answer[i]]||0)+1; }
+  for(let i=0;i<n;i++){ if(res[i]!=='correct' && counts[guess[i]]>0){res[i]='present';counts[guess[i]]--;} }
   return res;
 }
 
@@ -224,18 +248,18 @@ function score(guess,answer){
 const board=document.getElementById('board');
 function buildBoard(){
   board.innerHTML='';
-  for(let r=0;r<6;r++){
+  for(let r=0;r<ROWS;r++){
     const row=document.createElement('div');row.className='row';
-    for(let c=0;c<5;c++){const t=document.createElement('div');t.className='tile';row.appendChild(t);}
+    for(let c=0;c<LEN;c++){const t=document.createElement('div');t.className='tile';row.appendChild(t);}
     board.appendChild(row);
   }
 }
 function renderBoard(){
   const rows=board.children;
-  for(let r=0;r<6;r++){
+  for(let r=0;r<ROWS;r++){
     const g=state.guesses[r];
     const res=g?score(g,state.answer):null;
-    for(let c=0;c<5;c++){
+    for(let c=0;c<LEN;c++){
       const t=rows[r].children[c];
       t.className='tile';
       if(g){t.textContent=g[c];t.classList.add(res[c]);}
@@ -295,19 +319,19 @@ function renderHints(){
 }
 function renderSub(){
   const sub=document.getElementById('sub');
-  if(mode==='daily')sub.textContent=`Daily · No. ${dayNum+1}`;
-  else if(mode==='levels'){const L=state.level;sub.textContent=`Level ${L} · ${CHAPTERS[chapterOf(L)-1]}`;}
-  else sub.textContent='Practice';
+  if(mode==='daily')sub.textContent=`Daily · No. ${dayNum+1} · ${LEN} letters`;
+  else if(mode==='levels'){const L=state.level;sub.textContent=`Level ${L} · ${LEN} letters`;}
+  else sub.textContent=`Practice · ${LEN} letters`;
   document.getElementById('mapLink').style.display=mode==='levels'?'':'none';
 }
 function render(){renderBoard();renderKeyboard();renderHints();renderSub();updateHint();}
 
 // ----- input -----
 function handleKey(k){
-  if(busy||state.status!=='playing')return;
+  if(!state||busy||state.status!=='playing')return;
   if(k==='Enter')return submit();
   if(k==='Backspace'){current=current.slice(0,-1);return renderBoard();}
-  if(/^[a-z]$/.test(k)&&current.length<5){current+=k;renderBoard();}
+  if(/^[a-z]$/.test(k)&&current.length<LEN){current+=k;renderBoard();}
 }
 // Phones: a transparent text box over the grid opens the phone's own keyboard.
 // Android keyboards (Samsung, Gboard) don't send usable key events, so we read the box's text instead.
@@ -329,8 +353,8 @@ function updateHint(){
   document.getElementById('tapHint').classList.toggle('show',!focused&&state&&state.status==='playing');
 }
 kb.addEventListener('input',()=>{
-  if(busy||state.status!=='playing'){kb.value=current;return;}
-  current=kb.value.toLowerCase().replace(/[^a-z]/g,'').slice(0,5);
+  if(!state||busy||state.status!=='playing'){kb.value=current;return;}
+  current=kb.value.toLowerCase().replace(/[^a-z]/g,'').slice(0,LEN);
   renderBoard();
 });
 document.getElementById('kbForm').addEventListener('submit',e=>{e.preventDefault();handleKey('Enter');});
@@ -357,7 +381,7 @@ function hintReveal(){
   if(busy||state.status!=='playing')return;
   const known=new Set(state.revealed);
   state.guesses.forEach(g=>score(g,state.answer).forEach((r,i)=>{if(r==='correct')known.add(i);}));
-  const open=[0,1,2,3,4].filter(i=>!known.has(i));
+  const open=[...Array(LEN).keys()].filter(i=>!known.has(i));
   if(open.length<=1)return toast('You already know enough letters!');
   if(!spendPoints(30))return;
   closeModal('hintModal');
@@ -382,34 +406,34 @@ function shakeRow(){
   row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake');
 }
 function submit(){
-  if(current.length<5){shakeRow();return toast('Not enough letters');}
+  if(current.length<LEN){shakeRow();return toast('Not enough letters');}
   if(!ALLOWED.has(current)){shakeRow();return toast('Not in word list');}
   const r=state.guesses.length;
   state.guesses.push(current);current='';kb.value='';
   const won=state.guesses[r]===state.answer;
-  if(won)state.status='won';else if(state.guesses.length===6)state.status='lost';
+  if(won)state.status='won';else if(state.guesses.length===ROWS)state.status='lost';
   saveState();
   busy=true;renderHints();
   const tiles=board.children[r].children,res=score(state.guesses[r],state.answer);
-  for(let c=0;c<5;c++){
+  for(let c=0;c<LEN;c++){
     setTimeout(()=>{tiles[c].classList.add('flip');setTimeout(()=>{tiles[c].className='tile flip '+res[c];tiles[c].textContent=state.guesses[r][c];},250);},c*250);
   }
   setTimeout(()=>{
     busy=false;render();
     if(state.status!=='playing')finish(r);
-  },5*250+300);
+  },LEN*250+300);
 }
 
 // ----- results, points & levels -----
-const BASE=[100,80,60,45,30,20];
-function starsFor(n){return n<=3?3:n<=5?2:1;}
+const BASE=[100,80,60,45,30,20,12,8];
+function starsFor(n){return n<=3?3:n<=ROWS-1?2:1;}
 function finish(r){
   kb.blur();updateHint();
   recordStats();
   const won=state.status==='won',n=state.guesses.length;
   let pts=0,why='';
   if(won){
-    pts=BASE[n-1];why=`solved in ${n}`;
+    pts=Math.round(BASE[n-1]*MULT[LEN]);why=`solved in ${n}`;
     if(mode==='practice')pts=Math.round(pts/2);
     if(mode==='daily'){pts+=25;why+=' + daily bonus';}
     if(mode==='levels'){
@@ -417,23 +441,24 @@ function finish(r){
       if(!prev){pts+=20;why+=' + level bonus';}
       lv.stars[L]=Math.max(prev,st);
       if(L===lv.level){lv.level=L+1;lv.attempt=0;}
-      save('wordle-levels',lv);state.stars=st;
+      save('wordle-levels'+sfx(),lv);state.stars=st;
     }
   } else {
     pts=5;why='for trying';
-    if(mode==='levels'){const lv=getLv();lv.attempt++;save('wordle-levels',lv);}
+    if(mode==='levels'){const lv=getLv();lv.attempt++;save('wordle-levels'+sfx(),lv);}
   }
   state.earned=pts;saveState();
   addPoints(pts);
   if(won){
     board.children[r].classList.add('win');
-    toast(['Genius!','Magnificent!','Impressive!','Splendid!','Great!','Phew!'][r],1500);
+    toast(['Genius!','Magnificent!','Impressive!','Splendid!','Great!','Nice!','Close one!','Phew!'][r],1500);
   } else toast(state.answer.toUpperCase(),2500);
   setTimeout(showStats,1700);
 }
-function statsKey(){return 'wordle-stats-'+mode;}
+function statsKey(){return 'wordle-stats-'+mode+sfx();}
+const emptyStats=()=>({played:0,wins:0,streak:0,maxStreak:0,dist:Array(ROWS).fill(0),lastDay:null});
 function recordStats(){
-  const s=load(statsKey(),{played:0,wins:0,streak:0,maxStreak:0,dist:[0,0,0,0,0,0],lastDay:null});
+  const s=load(statsKey(),emptyStats());
   if(mode==='daily'){ if(s.lastDay===dayNum)return; if(s.lastDay!==dayNum-1)s.streak=0; s.lastDay=dayNum; }
   s.played++;
   if(state.status==='won'){s.wins++;s.streak++;s.maxStreak=Math.max(s.maxStreak,s.streak);s.dist[state.guesses.length-1]++;}
@@ -442,9 +467,9 @@ function recordStats(){
 }
 function btn(text,cls,fn){const b=document.createElement('button');b.className='btn '+cls;b.textContent=text;b.onclick=fn;return b;}
 function showStats(){
-  const s=load(statsKey(),{played:0,wins:0,streak:0,maxStreak:0,dist:[0,0,0,0,0,0]});
+  const s=load(statsKey(),emptyStats());
   if(mode==='daily'&&s.lastDay!=null&&s.lastDay<dayNum-1)s.streak=0;
-  document.getElementById('statsTitle').textContent={daily:'Daily',levels:'Levels',practice:'Practice'}[mode]+' statistics';
+  document.getElementById('statsTitle').textContent={daily:'Daily',levels:'Levels',practice:'Practice'}[mode]+` statistics · ${LEN} letters`;
   document.getElementById('statNums').innerHTML=
     `<div><b>${s.played}</b><span>Played</span></div><div><b>${s.played?Math.round(100*s.wins/s.played):0}</b><span>Win %</span></div><div><b>${s.streak}</b><span>Streak</span></div><div><b>${s.maxStreak}</b><span>Max streak</span></div>`;
   const max=Math.max(1,...s.dist);
@@ -473,8 +498,8 @@ function showStats(){
 }
 function shareResult(){
   const em={correct:'🟩',present:'🟨',absent:'⬛'};
-  const head=mode==='daily'?`Wordle #${dayNum+1}`:mode==='levels'?`Wordle Level ${state.level}`:'Wordle practice';
-  const txt=`${head} ${state.status==='won'?state.guesses.length:'X'}/6\n\n`+state.guesses.map(g=>score(g,state.answer).map(r=>em[r]).join('')).join('\n');
+  const head=(mode==='daily'?`Wordle #${dayNum+1}`:mode==='levels'?`Wordle Level ${state.level}`:'Wordle practice')+` (${LEN} letters)`;
+  const txt=`${head} ${state.status==='won'?state.guesses.length:'X'}/${ROWS}\n\n`+state.guesses.map(g=>score(g,state.answer).map(r=>em[r]).join('')).join('\n');
   navigator.clipboard.writeText(txt).then(()=>toast('Copied to clipboard'),()=>toast('Could not copy'));
 }
 function showMap(){
@@ -503,9 +528,10 @@ function setMode(m){
   saveState();buildBoard();render();
 }
 
+document.getElementById('lens').insertAdjacentHTML('beforeend',LENGTHS.map(L=>`<button data-l="${L}" onclick="pickLength(${L})" title="${L} letters${L===3?' (beginner)':L===7?' (expert)':''}">${L}</button>`).join(''));
 buildKeyboard();
-setMode(mode);
 applyKbMode();
+loadWords(LEN,()=>{useLength(LEN);setMode(mode);});
 if(!load('wordle-seen-help2',false)){openModal('help');save('wordle-seen-help2',true);}
 </script>
 </body>

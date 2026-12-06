@@ -125,7 +125,7 @@
       <span class="kicker">Puzzle No. 1 · Daily</span>
       <div class="art"><div class="mini"><b class="x">G</b><b class="y">U</b><b class="g">E</b><b class="x">S</b><b class="g">S</b></div></div>
       <h3>Wordle</h3>
-      <p>Five letters, six tries, one word. A fresh one every morning, plus unlimited practice.</p>
+      <p>Guess the hidden word. Choose 3 letters for a warm-up or 7 for a real fight. Daily, levels and practice.</p>
       <div class="st" id="stWordle"></div>
       <span class="go">Play today's</span>
     </a>
@@ -136,7 +136,7 @@
         <b style="left:88px;top:26px;transform:rotate(-4deg)">O</b><b style="left:130px;top:8px;transform:rotate(11deg)">W</b>
       </div></div>
       <h3>Word Scramble</h3>
-      <p>The letters fell out of the dictionary. Use the definition to put them back in order.</p>
+      <p>The letters fell out of the dictionary. Use the definition to put them back. Easy, Medium or Hard.</p>
       <div class="st" id="stScramble"></div>
       <span class="go">Unscramble</span>
     </a>
@@ -156,7 +156,7 @@
         <div class="mini"><b class="g">W</b><b class="g">A</b><b class="g">R</b><b class="g">M</b></div>
       </div></div>
       <h3>Word Ladder</h3>
-      <p>Change one letter at a time to climb from one word to another. 100 levels, three stars each.</p>
+      <p>Change one letter at a time to climb from one word to another. 3, 4 or 5 letters, 100 levels each.</p>
       <div class="st" id="stLadder"></div>
       <span class="go">Climb</span>
     </a>
@@ -218,16 +218,17 @@ document.getElementById('wotdM').textContent=w[2].charAt(0).toUpperCase()+w[2].s
 document.getElementById('wotdE').textContent=`“${w[3]}”`;
 
 // little status lines from saved progress
-const ws=load('wordle-stats-daily',null),wst=load('wordle-state-daily',null);
+const wl5=load('wordle-len',5),wsx=wl5===5?'':'-'+wl5;
+const ws=load('wordle-stats-daily'+wsx,null),wst=load('wordle-state-daily'+wsx,null);
 let wl;
 if(wst&&wst.day===day&&wst.status==='won')wl=`Solved today in ${wst.guesses.length} ✓`;
 else if(wst&&wst.day===day&&wst.status==='lost')wl=`Today's word won. Tomorrow, revenge.`;
 else wl='Today: unsolved';
 const streak=ws&&ws.lastDay!=null&&ws.lastDay>=day-1?ws.streak:0;
 document.getElementById('stWordle').textContent=`${wl} · Streak ${streak}`;
-const lvW=load('wordle-levels',null);
+const lvW=load('wordle-levels'+wsx,null);
 if(lvW&&lvW.level>1)document.getElementById('stWordle').textContent+=` · Level ${Math.min(lvW.level,100)}`;
-const lvL=load('ladder-levels',null);
+const ll=load('ladder-len',4),lvL=load('ladder-levels'+(ll===4?'':'-'+ll),null);
 document.getElementById('stLadder').textContent=lvL&&lvL.level>1?`Level ${Math.min(lvL.level,100)} · ${Object.values(lvL.stars).reduce((a,b)=>a+b,0)} ★ earned`:'Not yet attempted';
 const wal=getWallet(),rk=rankInfo(wal.xp);
 document.getElementById('rkName').textContent=N;

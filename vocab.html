@@ -53,8 +53,18 @@
 <script>
 const ROUND=10;
 let qs,idx,score,missed,answered;
+// Each round: up to 4 words you got wrong before, then words you haven't seen yet.
+function chooseWords(){
+  const review=load('vocab-review',[]),seen=load('vocab-seen',[]);
+  const byName=Object.fromEntries(VOCAB.map(v=>[v[0],v]));
+  const rev=shuffle(review.filter(w=>byName[w])).slice(0,4).map(w=>byName[w]);
+  let fresh=shuffle(VOCAB.filter(v=>!seen.includes(v[0])&&!rev.includes(v)));
+  if(fresh.length<ROUND-rev.length){save('vocab-seen',[]);fresh=fresh.concat(shuffle(VOCAB.filter(v=>!fresh.includes(v)&&!rev.includes(v))));}
+  return shuffle(rev.concat(fresh.slice(0,ROUND-rev.length)));
+}
 function start(){
-  qs=shuffle(VOCAB).slice(0,ROUND).map(v=>({v,type:Math.random()<.5?'meaning':'word'}));
+  const reviewNow=load('vocab-review',[]);
+  qs=chooseWords().map(v=>({v,type:Math.random()<.5?'meaning':'word',review:reviewNow.includes(v[0])}));
   idx=0;score=0;missed=[];
   document.getElementById('game').style.display='';document.getElementById('result').style.display='none';
   show();
@@ -71,8 +81,9 @@ function show(){
   const same=shuffle(VOCAB.filter(x=>x!==v&&x[1]===v[1])),other=shuffle(VOCAB.filter(x=>x!==v&&x[1]!==v[1]));
   const opts=shuffle([v,...same.concat(other).slice(0,3)]);
   const q=document.getElementById('q');
-  if(type==='meaning') q.innerHTML=`<small>What does this word mean?</small><div class="w">${v[0]}</div><span class="muted">${v[1]}</span>`;
-  else q.innerHTML=`<small>Which word means…</small><div class="m">${v[2]}</div>`;
+  const tag=qs[idx].review?' · Review: you missed this one before':'';
+  if(type==='meaning') q.innerHTML=`<small>What does this word mean?${tag}</small><div class="w">${v[0]}</div><span class="muted">${v[1]}</span>`;
+  else q.innerHTML=`<small>Which word means…${tag}</small><div class="m">${v[2]}</div>`;
   const box=document.getElementById('opts');box.innerHTML='';
   opts.forEach((o,i)=>{
     const b=document.createElement('button');b.className='opt';
@@ -86,6 +97,11 @@ function choose(btn,ok){
   const v=qs[idx].v;
   document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.ok)b.classList.add('right');});
   if(ok){score++;toast('Correct!');}else{btn.classList.add('wrong');missed.push(v);}
+  // remember: missed words come back in later rounds until you get them right
+  let review=load('vocab-review',[]);
+  if(ok)review=review.filter(w=>w!==v[0]);else if(!review.includes(v[0]))review.push(v[0]);
+  save('vocab-review',review);
+  const seen=load('vocab-seen',[]);if(!seen.includes(v[0])){seen.push(v[0]);save('vocab-seen',seen);}
   document.getElementById('score').textContent=score;
   document.getElementById('after').innerHTML=`<b>${v[0]}</b> <span class="muted">(${v[1]})</span> — ${v[2]}<br><i>“${v[3]}”</i><br><br><button class="btn" onclick="idx++;show()">${idx+1<ROUND?'Next →':'See results'}</button>`;
 }

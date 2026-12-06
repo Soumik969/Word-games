@@ -45,6 +45,11 @@
 <div class="ticker" id="ticker"></div>
 <main>
   <div class="card" id="game">
+    <div class="lens" id="lens"><span>Level</span>
+      <button data-b="easy" onclick="pickBand('easy')">Easy</button>
+      <button data-b="medium" onclick="pickBand('medium')">Medium</button>
+      <button data-b="hard" onclick="pickBand('hard')">Hard</button>
+    </div>
     <div class="top"><span id="prog"></span><span>Score: <span id="score">0</span></span></div>
     <div class="clue"><small id="pos"></small><span id="meaning"></span></div>
     <div class="slot-wrap">
@@ -67,8 +72,23 @@
 <script>
 const ROUND=10;
 let words,idx,score,missed,cur;
+// Easy: up to 6 letters · Medium: 7–8 · Hard: 9 or more
+const BANDS={easy:n=>n<=6,medium:n=>n>=7&&n<=8,hard:n=>n>=9};
+let band=load('scramble-band','easy');if(!BANDS[band])band='easy';
+function pickBand(b){band=b;save('scramble-band',b);start();}
+// Words you haven't seen come first; the list only starts over once you've seen them all.
+function chooseWords(){
+  const pool=VOCAB.filter(v=>BANDS[band](v[0].length));
+  let seen=load('scramble-seen-'+band,[]);
+  let fresh=shuffle(pool.filter(v=>!seen.includes(v[0])));
+  if(fresh.length<ROUND){seen=[];fresh=fresh.concat(shuffle(pool.filter(v=>!fresh.includes(v))));}
+  const pick=fresh.slice(0,ROUND);
+  save('scramble-seen-'+band,seen.concat(pick.map(v=>v[0])));
+  return pick;
+}
 function start(){
-  words=shuffle(VOCAB).slice(0,ROUND);idx=0;score=0;missed=[];
+  document.querySelectorAll('#lens button').forEach(x=>x.classList.toggle('on',x.dataset.b===band));
+  words=chooseWords();idx=0;score=0;missed=[];
   document.getElementById('game').style.display='';document.getElementById('result').style.display='none';
   next();
 }
