@@ -46,10 +46,10 @@
 </div>
 <script src="../js/common.js"></script>
 <script src="gre-words.js"></script>
+<script src="srs.js"></script>
 <script>
 const out=document.getElementById('out');
-const GRE_SET=new Set(GRE.map(g=>g[0]));
-let saved=load('dict-saved',[]),recent=load('dict-recent',[]),current=null,audioUrl=null;
+let saved=load('dict-saved',[]),recent=load('dict-recent',[]),current=null,audioUrl=null,entry=null;
 
 function chipList(arr,empty){return arr.length?arr.map(w=>`<button class="syn" onclick="lookup('${esc(w)}')">${esc(w)}</button>`).join(''):`<span class="muted" style="font:italic .95rem var(--serif)">${empty}</span>`;}
 function renderLists(){
@@ -81,8 +81,9 @@ function notFound(word){
 function addRecent(w){recent=[w,...recent.filter(x=>x!==w)].slice(0,12);save('dict-recent',recent);renderLists();}
 function headHTML(word,phon){
   return `<div class="r-head"><span class="w">${esc(word)}</span>${phon?`<span class="ph">${esc(phon)}</span>`:''}
-    ${GRE_SET.has(word)?'<span class="badge">GRE word</span>':''}
+    ${GRE_BASE.has(word)?'<span class="badge">GRE word</span>':''}
     <span class="acts"><button class="ibtn" title="Hear it" onclick="play()">${SPEAKER_SVG}</button>
+    ${GRE_BY[word]?'':`<button class="btn secondary" id="addBtn" onclick="addToList()">Add to study list</button>`}
     <button class="btn ${saved.includes(word)?'saved':''}" id="saveBtn" onclick="toggleSave()">${saved.includes(word)?'Saved':'Save'}</button></span></div>`;
 }
 function show(word,data){
@@ -95,6 +96,15 @@ function show(word,data){
     m.definitions.forEach(d=>{b.defs.push(d);(d.synonyms||[]).forEach(s=>b.syn.add(s));(d.antonyms||[]).forEach(s=>b.ant.add(s));});
     (m.synonyms||[]).forEach(s=>b.syn.add(s));(m.antonyms||[]).forEach(s=>b.ant.add(s));
   }));
+  entry=null;
+  for(const e of data)for(const m of e.meanings||[]){
+    const pos={adjective:'adj',noun:'noun',verb:'verb'}[m.partOfSpeech];
+    if(!pos||entry||!m.definitions.length)continue;
+    const d=m.definitions[0];
+    const ex=(m.definitions.find(x=>x.example)||{}).example||'';
+    const syn=[...new Set([...(d.synonyms||[]),...(m.synonyms||[])])].filter(x=>!x.includes(' ')||x.length<20).slice(0,3);
+    entry=[current.toLowerCase(),pos,d.definition.replace(/\.$/,'').replace(/^./,c=>c.toLowerCase()),ex,syn];
+  }
   let html=`<div class="result">${headHTML(current,phon)}`;
   for(const [pos,b] of Object.entries(byPos)){
     html+=`<div class="pos-h">${esc(pos)}</div><ol class="defs">${b.defs.slice(0,6).map(d=>`<li>${esc(d.definition)}${d.example?`<span class="ex">“${esc(d.example)}”</span>`:''}</li>`).join('')}</ol>`;
@@ -105,11 +115,15 @@ function show(word,data){
   out.innerHTML=html;
 }
 function showLocal(g){
-  current=g[0];audioUrl=null;addRecent(current);
+  current=g[0];audioUrl=null;entry=null;addRecent(current);
   out.innerHTML=`<div class="result">${headHTML(g[0],'')}<div class="pos-h">${esc(g[1])}</div>
     <ol class="defs"><li>${esc(g[2])}<span class="ex">“${esc(g[3])}”</span></li></ol>
     <div class="rel">Synonyms</div>${g[4].map(s=>`<button class="syn" onclick="lookup('${esc(s)}')">${esc(s)}</button>`).join('')}
     <div class="src">From the Gazette's GRE list (offline).</div></div>`;
+}
+function addToList(){
+  if(!entry)return toast('This word has no definition to study');
+  if(addCustomWord(entry)){toast('Added to today\'s GRE plan');const b=document.getElementById('addBtn');if(b)b.remove();}
 }
 function play(){
   if(audioUrl){new Audio(audioUrl).play().catch(()=>speak(current));}

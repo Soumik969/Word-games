@@ -10,9 +10,9 @@ Free, ad-free word games to improve your English. It's plain HTML, CSS and JavaS
 All games share a points system: earn points by solving puzzles, spend them on hints, and rise through 10 ranks. Wordle also has 100 levels from easy to hard.
 
 ## The Reference Desk (`/study/`)
-- **GRE Words**: 300 high-frequency GRE words with meanings, examples and synonyms. Browse them, drill with flashcards, or take a quiz.
-- **Speaking**: stronger everyday words, linking phrases, phrasal verbs, idioms and conversation phrases. Each one can be read aloud.
-- **Dictionary**: look up any word through the free [dictionaryapi.dev](https://dictionaryapi.dev) service, and save the words you want to keep.
+- **GRE Words**: about 2,000 GRE words with meanings, examples and synonyms. A daily plan teaches new words and brings old ones back after 1, 3, 7, 14, 30 and 60 days. There are also flashcards, quizzes and a searchable list.
+- **Speaking**: 460 phrases, including stronger everyday words, linking phrases, phrasal verbs, idioms, collocations, and interview and workplace English. Each one can be read aloud.
+- **Dictionary**: look up any word through the free [dictionaryapi.dev](https://dictionaryapi.dev) service, save the words you want to keep, or add them to your GRE daily plan.
 
 Progress and stats are saved in your browser's localStorage.
 
@@ -24,4 +24,5 @@ Progress and stats are saved in your browser's localStorage.
 
 ## Add more words
 - Wordle answers: `answers` in `js/words/w3.js` … `js/words/w7.js`
+- GRE words: add `["word","noun|verb|adj","meaning","example",["synonym",...]]` to `study/gre-words.js`
 - Vocabulary: add `["word","pos","meaning","example sentence"]` to `js/vocab.js`

@@ -36,12 +36,12 @@
   <div class="desk">
     <a href="gre.html">
       <div class="num">I</div>
-      <div><h3>GRE Words</h3><p>300 high-frequency GRE words with meanings, examples and synonyms. Browse, drill with flashcards and test yourself.</p><div class="st" id="stGre"></div></div>
+      <div><h3>GRE Words</h3><p><span id="greN">2,000</span> GRE words with meanings, examples and synonyms. A daily plan with spaced reviews, plus flashcards and quizzes.</p><div class="st" id="stGre"></div></div>
       <span class="go">Study →</span>
     </a>
     <a href="speaking.html">
       <div class="num">II</div>
-      <div><h3>Speaking</h3><p>Stronger words, linking phrases, phrasal verbs, idioms and conversation phrases, each read aloud so you can copy the sound.</p><div class="st" id="stSpeak"></div></div>
+      <div><h3>Speaking</h3><p><span id="spN">460</span> phrases: stronger words, phrasal verbs, idioms, interview and workplace English, each read aloud so you can copy the sound.</p><div class="st" id="stSpeak"></div></div>
       <span class="go">Practise →</span>
     </a>
     <a href="dictionary.html">
@@ -60,11 +60,15 @@
 </div>
 <script src="../js/common.js"></script>
 <script src="gre-words.js"></script>
+<script src="srs.js"></script>
 <script src="speaking-words.js"></script>
 <script>
 const box=load('gre-box',{}),mastered=GRE.filter(g=>(box[g[0]]||0)>=2).length;
-document.getElementById('stGre').textContent=`${mastered} of ${GRE.length} mastered`;
+const {rev,fresh,plan}=studyQueue(),todo=rev.length+fresh.length;
+document.getElementById('greN').textContent=GRE.length.toLocaleString('en-IN');
+document.getElementById('stGre').textContent=`${todo?`Today: ${rev.length} reviews, ${fresh.length} new`:'Today: done'} · ${mastered} of ${GRE.length} mastered${streakNow()?` · ${streakNow()}-day streak`:''}`;
 const learned=load('speak-learned',[]),totalSpeak=SPEAK.reduce((a,c)=>a+c.items.length,0);
+document.getElementById('spN').textContent=totalSpeak;
 document.getElementById('stSpeak').textContent=`${learned.length} of ${totalSpeak} phrases learned`;
 const saved=load('dict-saved',[]);
 document.getElementById('stDict').textContent=saved.length?`${saved.length} saved word${saved.length>1?'s':''}`:'Nothing saved yet';

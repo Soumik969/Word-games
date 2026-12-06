@@ -99,8 +99,9 @@ document.getElementById('potd').innerHTML=`<div class="kicker">Phrase of the day
   <div class="ex-row" style="margin-top:4px"><div class="ex" style="font:italic .98rem var(--serif);color:var(--muted)">“${esc(p.it[2])}”</div>${sayBtn(p.it[2])}</div>`;
 
 const PN=10;let ps,pi,pscore,answered;
+const PRACTICE={'Say it better':'','Phrasal verbs':'phrasal verb','Idioms':'idiom','Collocations':'phrase','Describing people':'word','Feelings and reactions':'expression'};
 function startPractice(){
-  const pool=shuffle(ALL.filter(({ci})=>['Say it better','Phrasal verbs','Idioms'].includes(SPEAK[ci].name)));
+  const pool=shuffle(ALL.filter(({ci})=>SPEAK[ci].name in PRACTICE));
   ps=pool.slice(0,PN);pi=0;pscore=0;showP();
 }
 function showP(){
@@ -112,13 +113,17 @@ function showP(){
   }
   answered=false;
   const {ci,it}=ps[pi],name=SPEAK[ci].name;
-  const same=shuffle(SPEAK[ci].items.filter(x=>x!==it)).slice(0,3);
+  const seen=new Set([name==='Say it better'?it[1].split(',')[0].trim():it[1]]),same=[];
+  for(const x of shuffle(SPEAK[ci].items)){
+    const k=name==='Say it better'?x[1].split(',')[0].trim():x[1];
+    if(x!==it&&!seen.has(k)&&same.length<3){seen.add(k);same.push(x);}
+  }
   let prompt,opts;
   if(name==='Say it better'){
     prompt=`<small>Which is a stronger way to say…</small><div class="w">${esc(it[0])}</div>`;
     opts=shuffle([[true,it[1].split(',')[0].trim()],...same.map(x=>[false,x[1].split(',')[0].trim()])]);
   }else{
-    prompt=`<small>What does this ${name==='Idioms'?'idiom':'phrasal verb'} mean?</small><div class="w">${esc(it[0])}</div>`;
+    prompt=`<small>What does this ${PRACTICE[name]} mean?</small><div class="w">${esc(it[0])}</div>`;
     opts=shuffle([[true,it[1]],...same.map(x=>[false,x[1]])]);
   }
   el.innerHTML=`<div class="top"><span>Question ${pi+1} / ${PN}</span><span>Score ${pscore}</span></div><div class="q">${prompt}</div>
