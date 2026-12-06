@@ -1,18 +1,23 @@
 // Shared helpers: theme, toast, modals, storage
 const PLAYER_NAME='Soumik'; // change this to change the name shown on the site
 
-(function(){
-  if(localStorage.getItem('wg-night')==='1') document.body.classList.add('night');
-  document.addEventListener('DOMContentLoaded',syncThemeLabel);
-})();
-function syncThemeLabel(){
-  document.querySelectorAll('[data-theme-btn]').forEach(b=>b.textContent=document.body.classList.contains('night')?'Day':'Night');
-}
-function toggleTheme(){
-  document.body.classList.toggle('night');
-  localStorage.setItem('wg-night',document.body.classList.contains('night')?'1':'0');
+// Theme: follows the device's light/dark setting until the reader taps Night/Day.
+const darkMQ=matchMedia('(prefers-color-scheme: dark)');
+function isNight(){return document.body.classList.contains('night')||(!document.body.classList.contains('day')&&darkMQ.matches);}
+function applyTheme(){
+  const pref=localStorage.getItem('wg-night'); // '1' night, '0' day, null = follow device
+  document.body.classList.toggle('night',pref==='1');
+  document.body.classList.toggle('day',pref==='0');
   syncThemeLabel();
 }
+function syncThemeLabel(){
+  document.querySelectorAll('[data-theme-btn]').forEach(b=>b.textContent=isNight()?'Day':'Night');
+}
+function toggleTheme(){localStorage.setItem('wg-night',isNight()?'0':'1');applyTheme();}
+// when the phone switches between light and dark, follow it again
+darkMQ.addEventListener('change',()=>{localStorage.removeItem('wg-night');applyTheme();});
+applyTheme();
+document.addEventListener('DOMContentLoaded',syncThemeLabel);
 function toast(msg,ms=1500){
   let t=document.querySelector('.toast');
   if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t);}

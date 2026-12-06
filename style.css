@@ -10,6 +10,13 @@ body.night{
   --paper:#1b1a17;--paper2:#25231f;--ink:#ece6d8;--muted:#9c9485;--line:#3b3830;
   --key:#36332c;--tile:#4b473d;--gray:#4b473d;--accent:#e0694f;--red:#e0694f;
 }
+/* follow the phone/computer dark mode unless the reader picked Day or Night */
+@media (prefers-color-scheme:dark){
+  body:not(.day){
+  --paper:#1b1a17;--paper2:#25231f;--ink:#ece6d8;--muted:#9c9485;--line:#3b3830;
+  --key:#36332c;--tile:#4b473d;--gray:#4b473d;--accent:#e0694f;--red:#e0694f;
+  }
+}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 body{background:var(--paper);color:var(--ink);font-family:var(--sans);display:flex;flex-direction:column;min-height:100vh;
@@ -67,3 +74,12 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 .hbtn small{font-weight:600;opacity:.7;margin-left:4px}
 .stars{font-size:2rem;letter-spacing:4px;color:var(--yellow);text-align:center}
 .stars .off{color:var(--line)}
+
+@media (max-width:480px){
+  .mast{padding:10px 8px 8px;gap:4px}
+  .mast h1{font-size:1.45rem}
+  .mast h1 small{font-size:.56rem;letter-spacing:.14em}
+  .tbtn{padding:5px 4px;letter-spacing:.06em;font-size:.64rem}
+  .mast .back-txt{display:none}
+  .mast .l{font-size:1rem}
+}
